@@ -39,7 +39,7 @@ export function DashboardPage() {
         </Typography>
 
         <Typography color="text.secondary" sx={{ mt: 1 }}>
-          Controle de viagens, poltronas e passageiros.
+          Controle de viagens, poltronas e passageiros
         </Typography>
       </Paper>
 
