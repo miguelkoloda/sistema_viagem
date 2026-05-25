@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum TipoDocumento {
+  CPF
+  CERTIDAO_NASCIMENTO
+  RG
+}
+
+model Cliente {
+  id              Int            @id @default(autoincrement())
+  nome            String         @db.VarChar(150)
+  dataNascimento  DateTime?
+  tipoDocumento   TipoDocumento?
+  numeroDocumento String?        @db.VarChar(50)
+
+  telefone String? @db.VarChar(20)
+  email    String? @db.VarChar(150)
+
+  responsavelId Int?
+  responsavel   Cliente?  @relation("ResponsavelCrianca", fields: [responsavelId], references: [id])
+  dependentes   Cliente[] @relation("ResponsavelCrianca")
+
+  passageiros PassageiroViagem[]
+  hospedagens Hospedagem[]
+
+  @@unique([tipoDocumento, numeroDocumento])
+}
+
+model Onibus {
+  id         Int     @id @default(autoincrement())
+  nome       String? @db.VarChar(100)
+  modelo     String? @db.VarChar(100)
+  capacidade Int
+
+  viagens ViagemOnibus[]
+}
+
+model Viagem {
+  id          Int       @id @default(autoincrement())
+  nome        String    @db.VarChar(150)
+  destino     String?   @db.VarChar(150)
+  dataSaida   DateTime
+  dataRetorno DateTime?
+
+  onibus      ViagemOnibus[]
+  hoteis      ViagemHotel[]
+  hospedagens Hospedagem[]
+}
+
+model Hotel {
+  id       Int     @id @default(autoincrement())
+  nome     String  @db.VarChar(150)
+  endereco String? @db.VarChar(255)
+  cidade   String? @db.VarChar(100)
+
+  apartamentos Apartamento[]
+  viagens      ViagemHotel[]
+}
+
+model Apartamento {
+  id         Int    @id @default(autoincrement())
+  numero     String @db.VarChar(20)
+  capacidade Int
+  hotelId    Int
+
+  hotel       Hotel        @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hospedagens Hospedagem[]
+
+  @@unique([hotelId, numero])
+}
+
+model ViagemOnibus {
+  viagemId Int
+  onibusId Int
+
+  viagem Viagem @relation(fields: [viagemId], references: [id], onDelete: Cascade)
+  onibus Onibus @relation(fields: [onibusId], references: [id], onDelete: Cascade)
+
+  passageiros PassageiroViagem[]
+
+  @@id([viagemId, onibusId])
+}
+
+model ViagemHotel {
+  viagemId Int
+  hotelId  Int
+
+  viagem Viagem @relation(fields: [viagemId], references: [id], onDelete: Cascade)
+  hotel  Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@id([viagemId, hotelId])
+}
+
+model PassageiroViagem {
+  viagemId       Int
+  onibusId       Int
+  clienteId      Int
+  numeroPoltrona Int?
+  usaPoltrona    Boolean @default(true)
+
+  viagemOnibus ViagemOnibus @relation(fields: [viagemId, onibusId], references: [viagemId, onibusId], onDelete: Cascade)
+  cliente      Cliente      @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+
+  @@id([viagemId, onibusId, clienteId])
+  @@unique([viagemId, onibusId, numeroPoltrona])
+  @@unique([viagemId, clienteId])
+}
+
+model Hospedagem {
+  viagemId      Int
+  apartamentoId Int
+  clienteId     Int
+
+  viagem      Viagem      @relation(fields: [viagemId], references: [id], onDelete: Cascade)
+  apartamento Apartamento @relation(fields: [apartamentoId], references: [id], onDelete: Cascade)
+  cliente     Cliente     @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+
+  @@id([viagemId, apartamentoId, clienteId])
+  // Impede o mesmo cliente de ficar em dois apartamentos na mesma viagem
+  @@unique([viagemId, clienteId])
+}

@@ -1,0 +1,14 @@
+{
+  "name": "lista-passageiros-root",
+  "private": true,
+  "scripts": {
+    "dev": "npm run dev:backend",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "start": "npm --prefix backend run start",
+    "start:frontend": "npm --prefix frontend run preview",
+    "install:backend": "npm --prefix backend install",
+    "install:frontend": "npm --prefix frontend install",
+    "prisma:generate": "npm --prefix backend exec prisma generate"
+  }
+}
