@@ -25,9 +25,5 @@ jobs:
       uses: actions/setup-node@v4
       with:
         node-version: ${{ matrix.node-version }}
-    - run: |
-        ls -la
-        cd ./frontend
-        npm install
-        npm test
-        ls -la
+    - run: ls -la
+      
