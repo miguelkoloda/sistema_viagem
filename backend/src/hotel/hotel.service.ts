@@ -16,7 +16,7 @@ export class HotelService {
   }
 
   getById(id: number) {
-    return this.prisma.hotel.findFirst({
+    return this.prisma.hotel.findUnique({
       where: { id },
     });
   }

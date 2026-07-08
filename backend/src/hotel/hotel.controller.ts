@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Inject,
   Param,
   ParseIntPipe,
   Post,
@@ -14,7 +15,7 @@ import { UpdateHotelDto } from "./dto/update-hotel.dto";
 
 @Controller("hotel")
 export class HotelController {
-  constructor(private readonly hotelService: HotelService) {}
+  constructor(@Inject(HotelService) private readonly hotelService: HotelService) {}
 
   @Get()
   getAll() {

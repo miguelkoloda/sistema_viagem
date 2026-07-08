@@ -5,22 +5,29 @@
   "main": "dist/main.js",
   "scripts": {
     "test": "echo \"No tests configured\"",
-    "dev": "tsx watch src/main.ts",
+    "dev": "nest start --watch",
     "build": "tsc -p tsconfig.json",
-    "start": "node dist/main.js"
+    "start": "node dist/main.js",
+    "user:create": "tsx src/scripts/criar-usuario.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "@nestjs/common": "^10.4.20",
+    "@nestjs/config": "^4.0.4",
     "@nestjs/core": "^10.4.20",
+    "@nestjs/jwt": "^11.0.2",
     "@nestjs/platform-express": "^10.4.20",
     "@prisma/client": "^6.19.3",
+    "argon2": "^0.44.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.15.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
+    "@nestjs/cli": "^11.0.23",
     "@types/node": "^25.9.0",
     "prisma": "^6.19.3",
     "tsx": "^4.22.2",

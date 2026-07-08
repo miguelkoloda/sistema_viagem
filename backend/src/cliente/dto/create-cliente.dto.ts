@@ -1,11 +1,53 @@
-import { TipoDocumento } from "@prisma/client";
+import { Type } from "class-transformer";
+import {
+  IsDateString,
+  IsEmail,
+  IsEnum,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+} from "class-validator";
+
+export enum TipoDocumento {
+  CPF = "CPF",
+  RG = "RG",
+  CERTIDAO_NASCIMENTO = "CERTIDAO_NASCIMENTO",
+}
 
 export class CreateClienteDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(150)
   nome!: string;
-  numeroDocumento?: string;
-  tipoDocumento?: TipoDocumento;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(50)
+  numeroDocumento!: string;
+
+  @IsEnum(TipoDocumento)
+  tipoDocumento!: TipoDocumento;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
   telefone?: string;
+
+  @IsOptional()
+  @IsEmail()
+  @MaxLength(150)
   email?: string;
+
+  @IsOptional()
+  @IsDateString()
   dataNascimento?: string;
-  responsavelId?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  responsavelId?: number | null;
 }

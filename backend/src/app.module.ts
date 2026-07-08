@@ -4,8 +4,20 @@ import { ClienteModule } from "./cliente/cliente.module";
 import { HotelModule } from "./hotel/hotel.module";
 import { OnibusModule } from "./onibus/onibus.module";
 import { PassageiroModule } from "./passageiro/passageiro.module";
+import { AuthModule } from "./auth/auth.module";
+import { ConfigModule } from "@nestjs/config";
+import { ViagemModule } from "./viagem/viagem.module";
 
 @Module({
-  imports: [PrismaModule, ClienteModule, HotelModule, OnibusModule, PassageiroModule],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    PrismaModule,
+    ClienteModule,
+    HotelModule,
+    OnibusModule,
+    PassageiroModule,
+    ViagemModule,
+    AuthModule,
+  ],
 })
 export class AppModule {}

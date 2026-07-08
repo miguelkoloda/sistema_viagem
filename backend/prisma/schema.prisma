@@ -126,3 +126,10 @@ model Hospedagem {
   // Impede o mesmo cliente de ficar em dois apartamentos na mesma viagem
   @@unique([viagemId, clienteId])
 }
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique @db.VarChar(150)
+  senhaHash String   @db.VarChar(255)
+  criadoEm  DateTime @default(now())
+}

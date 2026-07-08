@@ -1,27 +1,18 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { CreatePassageiroDto } from "./dto/create-passageiro.dto";
-
-type ListarPassageiroFiltros = {
-  viagemId?: string;
-  onibusId?: string;
-  clienteId?: string;
-};
+import { ListarPassageiroFiltrosDto } from "./dto/listar-passageiro-filtros.dto";
 
 @Injectable()
 export class PassageiroService {
   constructor(private readonly prisma: PrismaService) {}
 
-  listar(filtros: ListarPassageiroFiltros) {
-    const viagemId = filtros.viagemId ? Number(filtros.viagemId) : undefined;
-    const onibusId = filtros.onibusId ? Number(filtros.onibusId) : undefined;
-    const clienteId = filtros.clienteId ? Number(filtros.clienteId) : undefined;
-
+  listar(filtros: ListarPassageiroFiltrosDto) {
     return this.prisma.passageiroViagem.findMany({
       where: {
-        viagemId,
-        onibusId,
-        clienteId,
+        viagemId: filtros.viagemId,
+        onibusId: filtros.onibusId,
+        clienteId: filtros.clienteId,
       },
       include: {
         cliente: true,

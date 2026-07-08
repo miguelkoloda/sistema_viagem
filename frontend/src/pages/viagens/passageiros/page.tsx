@@ -1,223 +1,313 @@
 import {
-  Box,
-  Paper,
-  Typography,
-  Button,
-  TextField,
-  Stack,
-  Table,
-  TableHead,
-  TableRow,
-  TableCell,
-  TableBody,
-  TableContainer,
-  IconButton,
-  isEmpty,
+    Box,
+    Button,
+    Chip,
+    CircularProgress,
+    Paper,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+    Typography,
 } from "@mui/material";
 
-import { useParams } from "react-router-dom";
-
+import PeopleIcon from "@mui/icons-material/People";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import ChairIcon from "@mui/icons-material/Chair";
 import DirectionsBusIcon from "@mui/icons-material/DirectionsBus";
-import AddIcon from "@mui/icons-material/Add";
-import DeleteIcon from "@mui/icons-material/Delete";
-import EditIcon from "@mui/icons-material/Edit";
-import { usePassageiro, usePassageiroGetAll } from "../../../features/hooks/usePassageiro";
-import { useState } from "react";
 
+import { useNavigate, useParams } from "react-router-dom";
 
+import { useGetByIdViagem, useGetPassageirosViagem } from "../../../features/hooks/useViagem";
 
-export function PassageirosDaViagemPage() {
-  const { viagemId } = useParams();
-  const [nome, setNome] = useState<String>("");
-  const [poltrona, setPoltrona] = useState("");
-  const [cpf, setCpf] = useState<String>("");
-  
-  const { mutationCreatePassageiro } = usePassageiro();
-  
-  function onSubmit(){
+export function ViagemPassageirosPage() {
+    const navigate = useNavigate();
+    const { viagemId } = useParams();
 
-    if(isEmpty(nome)){
-      console.log("Nome vazio");
-      return;
-    }
-    if(poltrona.length < 0){
-      console.log("Numero invalido!");
-      return;
-    }
-    if(String(cpf).length < 10){
-      console.log("CPF invalido!");
-      return;
-    }
+    const idViagem = Number(viagemId);
 
-    mutationCreatePassageiro.mutate({
-      viagemId: Number(viagemId),
-      nome,
-      poltrona: Number(poltrona),
-      cpf
-    })
+    const {
+        data: viagem,
+        isLoading: loadingViagem,
+        isError: errorViagem,
+    } = useGetByIdViagem(idViagem);
 
-    setPoltrona("");
-    setNome("");
-    setCpf("");
+    const {
+        data: passageiros,
+        isLoading: loadingPassageiros,
+        isError: errorPassageiros,
+    } = useGetPassageirosViagem(idViagem);
 
-  }
-
-  const passageiros = usePassageiroGetAll({viagemId: 1}).data;
-  return (
-    <Box
-      sx={{
-        minHeight: "100vh",
-        width: "100%",
-        background:
-          "linear-gradient(135deg, #020617 0%, #0f172a 50%, #1e3a8a 100%)",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "flex-start",
-        pt: 5,
-        px: 3,
-        pb: 5,
-      }}
-    >
-      <Paper
-        elevation={8}
-        sx={{
-          width: "100%",
-          maxWidth: 900,
-          p: 4,
-          borderRadius: 4,
-          backgroundColor: "rgba(255, 255, 255, 0.92)",
-        }}
-      >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-          <Box
+    return (
+        <Box
             sx={{
-              width: 64,
-              height: 64,
-              borderRadius: 3,
-              backgroundColor: "primary.main",
-              color: "white",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexShrink: 0,
-            }}
-          >
-            <DirectionsBusIcon sx={{ fontSize: 36 }} />
-          </Box>
-
-          <Box>
-            <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
-              Passageiros da viagem
-            </Typography>
-
-            <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-              Viagem #{viagemId} — controle de poltronas e passageiros.
-            </Typography>
-          </Box>
-        </Box>
-      </Paper>
-
-      <Paper
-        elevation={8}
-        sx={{
-          width: "100%",
-          maxWidth: 900,
-          mt: 4,
-          p: 4,
-          borderRadius: 4,
-          backgroundColor: "rgba(255, 255, 255, 0.92)",
-        }}
-      >
-        <Typography component="h2" variant="h6" sx={{ fontWeight: 700, mb: 3 }}>
-          Novo passageiro
-        </Typography>
-
-        <Stack spacing={2}>
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: "140px 1fr",
-              gap: 2,
-
-              "@media (max-width: 700px)": {
-                gridTemplateColumns: "1fr",
-              },
-            }}
-          >
-            <TextField label="Poltrona" type="number" onChange={(e)=> setPoltrona(e.target.value)} />
-            <TextField label="Nome do passageiro" onChange={(e) => setNome(e.target.value)}/>
-          </Box>
-
-          <TextField label="CPF" fullWidth onChange={(e) => setCpf(e.target.value)}/>
-
-          <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 1 }}>
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={()=> onSubmit()}
-              sx={{
-                borderRadius: 3,
+                minHeight: "100vh",
+                width: "100%",
+                background:
+                    "linear-gradient(135deg, #020617 0%, #0f172a 50%, #1e3a8a 100%)",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "flex-start",
+                pt: 5,
                 px: 3,
-                py: 1,
-                fontWeight: 700,
-              }}
+                pb: 5,
+            }}
+        >
+            <Paper
+                elevation={8}
+                sx={{
+                    width: "100%",
+                    maxWidth: 1100,
+                    p: 4,
+                    borderRadius: 4,
+                    backgroundColor: "rgba(255, 255, 255, 0.92)",
+                }}
             >
-              Cadastrar passageiro
-            </Button>
-          </Box>
-        </Stack>
-      </Paper>
+                <Box
+                    sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: 2,
+                        "@media (max-width: 700px)": {
+                            flexDirection: "column",
+                            alignItems: "stretch",
+                        },
+                    }}
+                >
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                        <Box
+                            sx={{
+                                width: 64,
+                                height: 64,
+                                borderRadius: 3,
+                                backgroundColor: "primary.main",
+                                color: "white",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                flexShrink: 0,
+                            }}
+                        >
+                            <PeopleIcon sx={{ fontSize: 36 }} />
+                        </Box>
 
-      <Paper
-        elevation={8}
-        sx={{
-          width: "100%",
-          maxWidth: 900,
-          mt: 4,
-          p: 4,
-          borderRadius: 4,
-          backgroundColor: "rgba(255, 255, 255, 0.92)",
-        }}
-      >
-        <Typography component="h2" variant="h6" sx={{ fontWeight: 700, mb: 3 }}>
-          Lista de passageiros desta viagem
-        </Typography>
+                        <Box>
+                            <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
+                                Passageiros da viagem
+                            </Typography>
 
-        <TableContainer>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell sx={{ fontWeight: 700 }}>Poltrona</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Nome</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>CPF</TableCell>
-                <TableCell align="right" sx={{ fontWeight: 700 }}>
-                  Ações
-                </TableCell>
-              </TableRow>
-            </TableHead>
+                            <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+                                Visualize os passageiros vinculados à viagem.
+                            </Typography>
+                        </Box>
+                    </Box>
 
-            <TableBody>
-              {passageiros?.map((passageiro: any) => (
-                <TableRow key={passageiro.id} hover>
-                  <TableCell>{passageiro.poltrona}</TableCell>
-                  <TableCell>{passageiro.nome}</TableCell>
-                  <TableCell>{passageiro.cpf}</TableCell>
-                  <TableCell align="right">
-                    <IconButton color="primary">
-                      <EditIcon />
-                    </IconButton>
+                    <Button
+                        variant="outlined"
+                        startIcon={<ArrowBackIcon />}
+                        sx={{ borderRadius: 3, fontWeight: 700 }}
+                        onClick={() => navigate(`/viagens`)}
+                    >
+                        Voltar
+                    </Button>
+                </Box>
+            </Paper>
 
-                    <IconButton color="error">
-                      <DeleteIcon />
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      </Paper>
-    </Box>
-  );
+            <Paper
+                elevation={8}
+                sx={{
+                    width: "100%",
+                    maxWidth: 1100,
+                    mt: 4,
+                    p: 4,
+                    borderRadius: 4,
+                    backgroundColor: "rgba(255, 255, 255, 0.92)",
+                }}
+            >
+                {loadingViagem && (
+                    <Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
+                        <CircularProgress />
+                    </Box>
+                )}
+
+                {errorViagem && (
+                    <Typography color="error" sx={{ fontWeight: 600 }}>
+                        Erro ao carregar dados da viagem.
+                    </Typography>
+                )}
+
+                {viagem && (
+                    <>
+                        <Typography variant="h5" sx={{ fontWeight: 700 }}>
+                            {viagem.nome}
+                        </Typography>
+
+                        <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+                            {viagem.destino || "Destino não informado"}
+                        </Typography>
+                    </>
+                )}
+            </Paper>
+
+            <Paper
+                elevation={8}
+                sx={{
+                    width: "100%",
+                    maxWidth: 1100,
+                    mt: 4,
+                    p: 4,
+                    borderRadius: 4,
+                    backgroundColor: "rgba(255, 255, 255, 0.92)",
+                }}
+            >
+                <Box
+                    sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        mb: 3,
+                        gap: 2,
+                        "@media (max-width: 700px)": {
+                            flexDirection: "column",
+                            alignItems: "stretch",
+                        },
+                    }}
+                >
+                    <Box>
+                        <Typography component="h2" variant="h6" sx={{ fontWeight: 700 }}>
+                            Lista de passageiros
+                        </Typography>
+
+                        <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+                            {passageiros?.length
+                                ? `${passageiros.length} passageiro(s) vinculado(s).`
+                                : "Nenhum passageiro vinculado até agora."}
+                        </Typography>
+                    </Box>
+
+                    <Button
+                        variant="contained"
+                        sx={{ borderRadius: 3, fontWeight: 700 }}
+                        onClick={() => navigate(`/viagens/${idViagem}/passageiros/new`)}
+                    >
+                        Adicionar passageiro
+                    </Button>
+                </Box>
+
+                {loadingPassageiros && (
+                    <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
+                        <CircularProgress />
+                    </Box>
+                )}
+
+                {errorPassageiros && (
+                    <Typography color="error" sx={{ fontWeight: 600 }}>
+                        Erro ao carregar passageiros da viagem.
+                    </Typography>
+                )}
+
+                {!loadingPassageiros && !errorPassageiros && passageiros?.length ? (
+                    <TableContainer
+                        component={Paper}
+                        elevation={0}
+                        sx={{
+                            borderRadius: 3,
+                            border: "1px solid",
+                            borderColor: "divider",
+                            overflowX: "auto",
+                        }}
+                    >
+                        <Table>
+                            <TableHead>
+                                <TableRow sx={{ backgroundColor: "rgba(15, 23, 42, 0.06)" }}>
+                                    <TableCell sx={{ fontWeight: 700 }}>Passageiro</TableCell>
+                                    <TableCell sx={{ fontWeight: 700 }}>Documento</TableCell>
+                                    <TableCell sx={{ fontWeight: 700 }}>Telefone</TableCell>
+                                    <TableCell sx={{ fontWeight: 700 }}>Ônibus</TableCell>
+                                    <TableCell sx={{ fontWeight: 700 }}>Poltrona</TableCell>
+                                    <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
+                                </TableRow>
+                            </TableHead>
+
+                            <TableBody>
+                                {passageiros.map((item: any) => {
+                                    const cliente = item.cliente;
+                                    const onibus = item.onibus;
+
+                                    return (
+                                        <TableRow key={`${item.viagemId}-${item.clienteId}`}>
+                                            <TableCell>
+                                                <Typography sx={{ fontWeight: 700 }}>
+                                                    {cliente?.nome || `Cliente #${item.clienteId}`}
+                                                </Typography>
+
+                                                <Typography variant="body2" color="text.secondary">
+                                                    ID: {item.clienteId}
+                                                </Typography>
+                                            </TableCell>
+
+                                            <TableCell>
+                                                {cliente?.numeroDocumento || "-"}
+                                            </TableCell>
+
+                                            <TableCell>
+                                                {cliente?.telefone || "-"}
+                                            </TableCell>
+
+                                            <TableCell>
+                                                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                                    <DirectionsBusIcon fontSize="small" color="primary" />
+                                                    <Typography>
+                                                        {onibus?.modelo || `Ônibus #${item.onibusId}`}
+                                                    </Typography>
+                                                </Box>
+                                            </TableCell>
+
+                                            <TableCell>
+                                                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                                    <ChairIcon fontSize="small" color="primary" />
+                                                    <Typography>
+                                                        {item.numeroPoltrona || "-"}
+                                                    </Typography>
+                                                </Box>
+                                            </TableCell>
+
+                                            <TableCell>
+                                                {item.usaPoltrona ? (
+                                                    <Chip
+                                                        label="Com poltrona"
+                                                        color="success"
+                                                        size="small"
+                                                        variant="outlined"
+                                                    />
+                                                ) : (
+                                                    <Chip
+                                                        label="Sem poltrona"
+                                                        color="warning"
+                                                        size="small"
+                                                        variant="outlined"
+                                                    />
+                                                )}
+                                            </TableCell>
+                                        </TableRow>
+                                    );
+                                })}
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
+                ) : (
+                    !loadingPassageiros &&
+                    !errorPassageiros && (
+                        <Typography color="text.secondary">
+                            Nenhum passageiro vinculado a esta viagem.
+                        </Typography>
+                    )
+                )}
+            </Paper>
+        </Box>
+    );
 }

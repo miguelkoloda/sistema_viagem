@@ -1,0 +1,74 @@
+.login-page {
+  background: linear-gradient(180deg, #e8f1fb 0%, #f6f4ef 100%);
+}
+
+.login-icon {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.login-title {
+  font-family: "Poppins", "Segoe UI", sans-serif;
+  font-weight: 700;
+  font-size: 1.75rem;
+  color: #0b3d91;
+  letter-spacing: -0.02em;
+}
+
+.login-subtitle {
+  color: #5b6b82;
+  font-size: 0.95rem;
+}
+
+.login-card {
+  border-radius: 1rem;
+  box-shadow: 0 20px 40px -12px rgba(11, 61, 145, 0.18);
+  background: #ffffff;
+}
+
+.login-card .form-label {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: #0b3d91;
+}
+
+.login-card .form-control {
+  border: 1.5px solid #e1e8f0;
+  border-radius: 0.6rem;
+  padding: 0.65rem 0.9rem;
+}
+
+.login-card .form-control:focus {
+  border-color: #1565d8;
+  box-shadow: 0 0 0 0.2rem rgba(21, 101, 216, 0.15);
+}
+
+.login-btn {
+  background-color: #1565d8;
+  border-color: #1565d8;
+  border-radius: 0.6rem;
+  padding: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.login-btn:hover:not(:disabled) {
+  background-color: #0b3d91;
+  border-color: #0b3d91;
+}
+
+.login-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.login-btn:disabled {
+  background-color: #4da8da;
+  border-color: #4da8da;
+  opacity: 0.8;
+}
+
+.login-footer {
+  color: #5b6b82;
+  font-size: 0.85rem;
+}
