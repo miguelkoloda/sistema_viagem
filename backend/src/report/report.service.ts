@@ -5,11 +5,16 @@ import * as path from "path";
 import * as Handlebars from "handlebars";
 import * as puppeteer from "puppeteer";
 import { PassageiroService } from "../passageiro/passageiro.service";
+import { ConfigService } from "@nestjs/config";
 
 @Injectable()
 export class ReportService {
 
-    constructor(private readonly viagemRepository: ViagemService, private readonly passageiroRepository: PassageiroService) { }
+    constructor(
+        private readonly viagemRepository: ViagemService,
+        private readonly passageiroRepository: PassageiroService,
+        private readonly configService: ConfigService,
+    ) { }
 
     private toNumber(value: unknown) {
         return Number(value ?? 0);
@@ -131,6 +136,8 @@ export class ReportService {
             vencimento: proximoPagamento?.dataVencimento,
             poltrona: passageiro?.usaPoltrona === false ? "Sem poltrona" : passageiro?.numeroPoltrona ?? "-",
             observacoes: "Cliente devera comparecer ao local de embarque com 30 minutos de antecedencia.",
+            coordenadorNome: this.configService.get<string>("COORDENADOR_NOME", "Não informado"),
+            coordenadorWhatsapp: this.configService.get<string>("COORDENADOR_WHATSAPP", "Não informado"),
         };
 
         const html = reportTemplate({
