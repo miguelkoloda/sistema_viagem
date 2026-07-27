@@ -7,6 +7,8 @@ import { PassageiroModule } from "./passageiro/passageiro.module";
 import { AuthModule } from "./auth/auth.module";
 import { ConfigModule } from "@nestjs/config";
 import { ViagemModule } from "./viagem/viagem.module";
+import { ReportModule } from "./report/report.module";
+import { FinanceiroModule } from "./financeiro/financeiro.module";
 
 @Module({
   imports: [
@@ -18,6 +20,8 @@ import { ViagemModule } from "./viagem/viagem.module";
     PassageiroModule,
     ViagemModule,
     AuthModule,
+    ReportModule,
+    FinanceiroModule
   ],
 })
 export class AppModule {}

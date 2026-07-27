@@ -5,6 +5,7 @@ import { UpdateViagemDto } from "./dto/update-viagem.dto";
 import { ViagemHotelDto } from "./dto/create-viagem-hotel.dto";
 import { ViagemOnibusDto } from "./dto/create-viagem-onibus.dto";
 import { InsertPassageiroViagemDto } from "./dto/insert-cliente-viagem.dto";
+import { SaveHospedagemQuartosDto } from "./dto/save-hospedagem-quartos.dto";
 
 @Controller("viagem")
 export class ViagemController {
@@ -81,6 +82,27 @@ export class ViagemController {
         @Param("viagemId", ParseIntPipe) viagemId: number,
         @Body() dto: InsertPassageiroViagemDto,
     ) {
-        return this.viagemService.insertPassageiroToViagem(viagemId, dto);
+        try{
+            return this.viagemService.insertPassageiroToViagem(viagemId, dto);
+        }catch(error){
+            throw error;
+        }
+    }
+
+    @Get(":viagemId/hoteis/:hotelId/hospedagens")
+    getHospedagemHotel(
+        @Param("viagemId", ParseIntPipe) viagemId: number,
+        @Param("hotelId", ParseIntPipe) hotelId: number,
+    ) {
+        return this.viagemService.getHospedagemHotel(viagemId, hotelId);
+    }
+
+    @Post(":viagemId/hoteis/:hotelId/hospedagens")
+    saveHospedagemHotel(
+        @Param("viagemId", ParseIntPipe) viagemId: number,
+        @Param("hotelId", ParseIntPipe) hotelId: number,
+        @Body() dto: SaveHospedagemQuartosDto,
+    ) {
+        return this.viagemService.saveHospedagemHotel(viagemId, hotelId, dto);
     }
 }

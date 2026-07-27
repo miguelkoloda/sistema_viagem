@@ -1,9 +1,9 @@
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
+  --text: #718096;
+  --text-h: #15263b;
   --bg: #fff;
   --border: #e5e4e7;
-  --accent: #aa3bff;
+  --accent: #0b5f82;
 
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;

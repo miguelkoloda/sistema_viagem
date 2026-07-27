@@ -6,5 +6,8 @@ import { ViagemService } from "./viagem.service";
 @Module({
   controllers: [ViagemController],
   providers: [ViagemService],
+  exports: [
+        ViagemService
+    ],
 })
 export class ViagemModule {}

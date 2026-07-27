@@ -15,4 +15,9 @@ export class CreateHotelDto {
   @IsString()
   @MaxLength(100)
   cidade?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  imagem?: string;
 }

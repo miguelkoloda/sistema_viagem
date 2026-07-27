@@ -16,4 +16,9 @@ export class CreateOnibusDto {
   @IsInt()
   @Min(1)
   capacidade!: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  imagem?: string;
 }

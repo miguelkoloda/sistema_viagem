@@ -1,16 +1,20 @@
 import { useState } from "react";
 import {
-    Box,
-    Button,
-    CircularProgress,
-    Divider,
-    FormControl,
-    InputLabel,
-    MenuItem,
-    Paper,
-    Select,
-    Stack,
-    Typography,
+  Box,
+  Button,
+  CircularProgress,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Typography,
 } from "@mui/material";
 
 import TravelExploreIcon from "@mui/icons-material/TravelExplore";
@@ -18,450 +22,324 @@ import HotelIcon from "@mui/icons-material/Hotel";
 import DirectionsBusIcon from "@mui/icons-material/DirectionsBus";
 import AddIcon from "@mui/icons-material/Add";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import BedroomParentIcon from "@mui/icons-material/BedroomParent";
 
 import { useNavigate, useParams } from "react-router-dom";
-
-import { useGetByIdViagem, useGetHoteisViagem, useGetOnibusViagem, useViagem } from "../../../features/hooks/useViagem";
+import {
+  useGetByIdViagem,
+  useGetHoteisViagem,
+  useGetOnibusViagem,
+  useViagem,
+} from "../../../features/hooks/useViagem";
 import { useGetHoteis } from "../../../features/hooks/useHotel";
 import { useGetOnibus } from "../../../features/hooks/useOnibus";
+import { AdminPage, PageHeader, SectionCard } from "../../../shared/components/AdminPage";
 
 export function ViagemDetalhesPage() {
-    const navigate = useNavigate();
-    const { viagemId } = useParams();
-    const viagemMutation = useViagem();
-    console.log(viagemId)
-    const idViagem = Number(viagemId);
-    const [hotelSelecionadoId, setHotelSelecionadoId] = useState("");
-    const [onibusSelecionadoId, setOnibusSelecionadoId] = useState("");
+  const navigate = useNavigate();
+  const { viagemId } = useParams();
+  const idViagem = Number(viagemId);
+  const viagemMutation = useViagem();
 
-    const {
-        data: viagem,
-        isLoading: loadingViagem,
-        isError: errorViagem,
-    } = useGetByIdViagem(idViagem);
+  const [hotelSelecionadoId, setHotelSelecionadoId] = useState("");
+  const [onibusSelecionadoId, setOnibusSelecionadoId] = useState("");
 
-    const {
-        data: viagemHotel,
-        isLoading: loadingViagemHotel,
-        isError: errorViagemHotel,
-    } = useGetHoteisViagem(idViagem);
+  const { data: viagem, isLoading: loadingViagem, isError: errorViagem } =
+    useGetByIdViagem(idViagem);
+  const {
+    data: viagemHotel,
+    isLoading: loadingViagemHotel,
+    isError: errorViagemHotel,
+  } = useGetHoteisViagem(idViagem);
+  const {
+    data: viagemOnibus,
+    isLoading: loadingViagemOnibus,
+    isError: errorViagemOnibus,
+  } = useGetOnibusViagem(idViagem);
+  const { data: hoteis, isLoading: loadingHoteis } = useGetHoteis({});
+  const { data: onibus, isLoading: loadingOnibus } = useGetOnibus({});
 
-    const {
-        data: viagemOnibus,
-        isLoading: loadingViagemOnibus,
-        isError: errorViagemOnibus,
-    } = useGetOnibusViagem(idViagem);
+  function formatarData(data?: string) {
+    if (!data) return "-";
+    return new Date(data).toLocaleDateString("pt-BR");
+  }
 
-    console.log(viagemOnibus)
+  async function adicionarHotel() {
+    if (!hotelSelecionadoId) return;
 
-    const {
-        data: hoteis,
-        isLoading: loadingHoteis,
-    } = useGetHoteis({});
+    await viagemMutation.mutationCreateHotelViagem.mutateAsync({
+      viagemId: idViagem,
+      hotelId: Number(hotelSelecionadoId),
+    });
 
-    const {
-        data: onibus,
-        isLoading: loadingOnibus,
-    } = useGetOnibus({});
+    setHotelSelecionadoId("");
+  }
 
-    function formatarData(data?: string) {
-        if (!data) return "-";
-        return new Date(data).toLocaleDateString("pt-BR");
-    }
+  async function adicionarOnibus() {
+    if (!onibusSelecionadoId) return;
 
-    function adicionarHotel() {
-        if (!hotelSelecionadoId) return;
+    await viagemMutation.mutationCreateOnibusViagem.mutateAsync({
+      viagemId: idViagem,
+      onibusId: Number(onibusSelecionadoId),
+    });
 
-        viagemMutation.mutationCreateHotelViagem.mutateAsync({
-            viagemId: idViagem,
-            hotelId: Number(hotelSelecionadoId),
-        });
+    setOnibusSelecionadoId("");
+  }
 
-        console.log("Adicionar hotel na viagem:", {
-            viagemId: idViagem,
-            hotelId: Number(hotelSelecionadoId),
-        });
-    }
+  return (
+    <AdminPage>
+      <PageHeader
+        title="Detalhes da viagem"
+        description="Confira os dados principais e vincule hotéis e ônibus à viagem."
+        icon={<TravelExploreIcon />}
+        action={
+          <Button
+            fullWidth
+            variant="outlined"
+            startIcon={<ArrowBackIcon />}
+            onClick={() => navigate("/viagens")}
+            sx={{ borderRadius: 2, minHeight: 48 }}
+          >
+            Voltar para viagens
+          </Button>
+        }
+      />
 
-    function adicionarOnibus() {
+      <SectionCard title="Resumo">
+        {loadingViagem && (
+          <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
+            <CircularProgress />
+          </Box>
+        )}
 
-        if (!onibusSelecionadoId) return;
+        {errorViagem && (
+          <Typography color="error" sx={{ fontWeight: 700 }}>
+            Erro ao carregar detalhes da viagem.
+          </Typography>
+        )}
 
-        console.log("Onibus", onibusSelecionadoId)
-
-
-        viagemMutation.mutationCreateOnibusViagem.mutateAsync({
-            viagemId: idViagem,
-            onibusId: Number(onibusSelecionadoId),
-        });
-
-        console.log("Adicionar ônibus na viagem:", {
-            idViagem,
-            onibusId: Number(onibusSelecionadoId),
-        });
-    }
-
-    return (
-        <Box
+        {viagem && (
+          <Box
             sx={{
-                minHeight: "100vh",
-                width: "100%",
-                background:
-                    "linear-gradient(135deg, #020617 0%, #0f172a 50%, #1e3a8a 100%)",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "flex-start",
-                pt: 5,
-                px: 3,
-                pb: 5,
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", md: "1.4fr 1fr 1fr 1fr" },
+              gap: 2,
             }}
-        >
-            <Paper
-                elevation={8}
-                sx={{
-                    width: "100%",
-                    maxWidth: 1000,
-                    p: 4,
-                    borderRadius: 4,
-                    backgroundColor: "rgba(255, 255, 255, 0.92)",
-                }}
-            >
-                <Box
-                    sx={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        gap: 2,
-                        "@media (max-width: 700px)": {
-                            flexDirection: "column",
-                            alignItems: "stretch",
-                        },
-                    }}
-                >
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                        <Box
-                            sx={{
-                                width: 64,
-                                height: 64,
-                                borderRadius: 3,
-                                backgroundColor: "primary.main",
-                                color: "white",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                flexShrink: 0,
-                            }}
-                        >
-                            <TravelExploreIcon sx={{ fontSize: 36 }} />
-                        </Box>
-
-                        <Box>
-                            <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
-                                Detalhes da viagem
-                            </Typography>
-
-                            <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-                                Gerencie os hotéis e ônibus vinculados a esta viagem.
-                            </Typography>
-                        </Box>
-                    </Box>
-
-                    <Button
-                        variant="outlined"
-                        startIcon={<ArrowBackIcon />}
-                        sx={{ borderRadius: 3, fontWeight: 700 }}
-                        onClick={() => navigate("/viagens")}
-                    >
-                        Voltar
-                    </Button>
-                </Box>
-            </Paper>
-
-            <Paper
-                elevation={8}
-                sx={{
-                    width: "100%",
-                    maxWidth: 1000,
-                    mt: 4,
-                    p: 4,
-                    borderRadius: 4,
-                    backgroundColor: "rgba(255, 255, 255, 0.92)",
-                }}
-            >
-                {loadingViagem && (
-                    <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
-                        <CircularProgress />
-                    </Box>
-                )}
-
-                {errorViagem && (
-                    <Typography color="error" sx={{ fontWeight: 600 }}>
-                        Erro ao carregar detalhes da viagem.
-                    </Typography>
-                )}
-
-                {viagem && (
-                    <>
-                        <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                            {viagem.nome}
-                        </Typography>
-
-                        <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-                            Viagem #{viagem.id}
-                        </Typography>
-
-                        <Box
-                            sx={{
-                                display: "grid",
-                                gridTemplateColumns: "repeat(3, 1fr)",
-                                gap: 2,
-                                mt: 3,
-                                "@media (max-width: 700px)": {
-                                    gridTemplateColumns: "1fr",
-                                },
-                            }}
-                        >
-                            <Box>
-                                <Typography variant="caption" color="text.secondary">
-                                    Destino
-                                </Typography>
-                                <Typography sx={{ fontWeight: 600 }}>
-                                    {viagem.destino || "-"}
-                                </Typography>
-                            </Box>
-
-                            <Box>
-                                <Typography variant="caption" color="text.secondary">
-                                    Data de saída
-                                </Typography>
-                                <Typography sx={{ fontWeight: 600 }}>
-                                    {formatarData(viagem.dataSaida)}
-                                </Typography>
-                            </Box>
-
-                            <Box>
-                                <Typography variant="caption" color="text.secondary">
-                                    Data de retorno
-                                </Typography>
-                                <Typography sx={{ fontWeight: 600 }}>
-                                    {formatarData(viagem.dataRetorno)}
-                                </Typography>
-                            </Box>
-                        </Box>
-                    </>
-                )}
-            </Paper>
-
-            <Box
-                sx={{
-                    width: "100%",
-                    maxWidth: 1000,
-                    mt: 4,
-                    display: "grid",
-                    gridTemplateColumns: "1fr 1fr",
-                    gap: 4,
-                    "@media (max-width: 900px)": {
-                        gridTemplateColumns: "1fr",
-                    },
-                }}
-            >
-                <Paper
-                    elevation={8}
-                    sx={{
-                        p: 4,
-                        borderRadius: 4,
-                        backgroundColor: "rgba(255, 255, 255, 0.92)",
-                    }}
-                >
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 2 }}>
-                        <HotelIcon color="primary" />
-                        <Typography component="h2" variant="h6" sx={{ fontWeight: 700 }}>
-                            Hotéis da viagem
-                        </Typography>
-                    </Box>
-
-                    <Typography color="text.secondary" sx={{ mb: 3 }}>
-                        Escolha um hotel já cadastrado para vincular a esta viagem.
-                    </Typography>
-
-                    <Box sx={{ display: "flex", gap: 2, mb: 3 }}>
-                        <FormControl fullWidth>
-                            <InputLabel>Hotel</InputLabel>
-                            <Select
-                                label="Hotel"
-                                value={hotelSelecionadoId}
-                                onChange={(e) => setHotelSelecionadoId(e.target.value)}
-                                disabled={loadingHoteis}
-                            >
-                                {hoteis?.map((hotel: any) => (
-                                    <MenuItem key={hotel.id} value={String(hotel.id)}>
-                                        {hotel.nome}
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                        </FormControl>
-
-                        <Button
-                            variant="contained"
-                            startIcon={<AddIcon />}
-                            sx={{ borderRadius: 3, fontWeight: 700, minWidth: 130 }}
-                            onClick={adicionarHotel}
-                            disabled={!hotelSelecionadoId}
-                        >
-                            Adicionar
-                        </Button>
-                    </Box>
-
-                    <Divider sx={{ mb: 2 }} />
-
-                    <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 2 }}>
-                        Hotéis vinculados
-                    </Typography>
-
-                    <Stack spacing={2}>
-                        {loadingViagemHotel && (
-                            <Box sx={{ display: "flex", justifyContent: "center", py: 2 }}>
-                                <CircularProgress size={24} />
-                            </Box>
-                        )}
-
-                        {errorViagemHotel && (
-                            <Typography color="error" sx={{ fontWeight: 600 }}>
-                                Erro ao carregar hotéis da viagem.
-                            </Typography>
-                        )}
-
-                        {!loadingViagemHotel && !errorViagemHotel && viagemHotel?.length ? (
-                            viagemHotel.map((item: any) => (
-                                <Paper
-                                    key={item.hotelId}
-                                    elevation={0}
-                                    sx={{
-                                        p: 2,
-                                        borderRadius: 3,
-                                        border: "1px solid",
-                                        borderColor: "divider",
-                                    }}
-                                >
-                                    <Typography sx={{ fontWeight: 700 }}>
-                                        {item.hotel?.nome || `Hotel #${item.hotelId}`}
-                                    </Typography>
-
-                                    <Typography variant="body2" color="text.secondary">
-                                        ID do hotel: {item.hotelId}
-                                    </Typography>
-                                </Paper>
-                            ))
-                        ) : (
-                            !loadingViagemHotel &&
-                            !errorViagemHotel && (
-                                <Typography color="text.secondary">
-                                    Nenhum hotel vinculado ainda.
-                                </Typography>
-                            )
-                        )}
-                    </Stack>
-                </Paper>
-
-                <Paper
-                    elevation={8}
-                    sx={{
-                        p: 4,
-                        borderRadius: 4,
-                        backgroundColor: "rgba(255, 255, 255, 0.92)",
-                    }}
-                >
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 2 }}>
-                        <DirectionsBusIcon color="primary" />
-                        <Typography component="h2" variant="h6" sx={{ fontWeight: 700 }}>
-                            Ônibus da viagem
-                        </Typography>
-                    </Box>
-
-                    <Typography color="text.secondary" sx={{ mb: 3 }}>
-                        Escolha um ônibus já cadastrado para vincular a esta viagem.
-                    </Typography>
-
-                    <Box sx={{ display: "flex", gap: 2, mb: 3 }}>
-                        <FormControl fullWidth>
-                            <InputLabel>Ônibus</InputLabel>
-                            <Select
-                                label="Ônibus"
-                                value={onibusSelecionadoId}
-                                onChange={(e) => setOnibusSelecionadoId(e.target.value)}
-                                disabled={loadingOnibus}
-                            >
-                                {onibus?.map((item: any) => (
-                                    <MenuItem key={item?.id} value={String(item?.id)}>
-                                        {item?.modelo || `Ônibus #${item?.id}`} - {item?.capacidade} lugares
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                        </FormControl>
-
-                        <Button
-                            variant="contained"
-                            startIcon={<AddIcon />}
-                            sx={{ borderRadius: 3, fontWeight: 700, minWidth: 130 }}
-                            onClick={adicionarOnibus}
-                            disabled={!onibusSelecionadoId}
-                        >
-                            Adicionar
-                        </Button>
-                    </Box>
-
-                    <Divider sx={{ mb: 2 }} />
-
-                    <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 2 }}>
-                        Ônibus vinculados
-                    </Typography>
-
-                    <Stack spacing={2}>
-                        {loadingViagemOnibus && (
-                            <Box sx={{ display: "flex", justifyContent: "center", py: 2 }}>
-                                <CircularProgress size={24} />
-                            </Box>
-                        )}
-
-                        {errorViagemOnibus && (
-                            <Typography color="error" sx={{ fontWeight: 600 }}>
-                                Erro ao carregar ônibus da viagem.
-                            </Typography>
-                        )}
-
-                        {!loadingViagemOnibus && !errorViagemOnibus && viagemOnibus?.length ? (
-                            viagemOnibus.map((item: any) => (
-                                <Paper
-                                    key={item.onibusId}
-                                    elevation={0}
-                                    sx={{
-                                        p: 2,
-                                        borderRadius: 3,
-                                        border: "1px solid",
-                                        borderColor: "divider",
-                                    }}
-                                >
-                                    <Typography sx={{ fontWeight: 700 }}>
-                                        {item.onibus?.modelo || `Ônibus #${item.onibusId}`}
-                                    </Typography>
-
-                                    <Typography variant="body2" color="text.secondary">
-                                        Capacidade: {item.onibus?.capacidade || "-"} lugares
-                                    </Typography>
-                                </Paper>
-                            ))
-                        ) : (
-                            !loadingViagemOnibus &&
-                            !errorViagemOnibus && (
-                                <Typography color="text.secondary">
-                                    Nenhum ônibus vinculado ainda.
-                                </Typography>
-                            )
-                        )}
-                    </Stack>
-                </Paper>
+          >
+            <Box>
+              <Typography sx={{ color: "text.secondary", fontWeight: 700 }}>Viagem</Typography>
+              <Typography sx={{ fontWeight: 800 }}>{viagem.nome}</Typography>
+              <Typography sx={{ color: "text.secondary", fontSize: 14 }}>
+                Viagem #{viagem.id}
+              </Typography>
             </Box>
-        </Box>
-    );
+            <Box>
+              <Typography sx={{ color: "text.secondary", fontWeight: 700 }}>Destino</Typography>
+              <Typography sx={{ fontWeight: 700 }}>{viagem.destino || "-"}</Typography>
+            </Box>
+            <Box>
+              <Typography sx={{ color: "text.secondary", fontWeight: 700 }}>Saída</Typography>
+              <Typography sx={{ fontWeight: 700 }}>{formatarData(viagem.dataSaida)}</Typography>
+            </Box>
+            <Box>
+              <Typography sx={{ color: "text.secondary", fontWeight: 700 }}>Retorno</Typography>
+              <Typography sx={{ fontWeight: 700 }}>{formatarData(viagem.dataRetorno)}</Typography>
+            </Box>
+          </Box>
+        )}
+      </SectionCard>
+
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", lg: "1fr 1fr" },
+          gap: 2,
+        }}
+      >
+        <SectionCard
+          title="Hotéis da viagem"
+          description="Vincule um hotel já cadastrado para facilitar a conferência do roteiro."
+        >
+          <Stack spacing={2}>
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: { xs: "1fr", sm: "1fr auto" },
+                gap: 2,
+              }}
+            >
+              <FormControl fullWidth>
+                <InputLabel>Hotel</InputLabel>
+                <Select
+                  label="Hotel"
+                  value={hotelSelecionadoId}
+                  onChange={(e) => setHotelSelecionadoId(e.target.value)}
+                  disabled={loadingHoteis}
+                >
+                  {hoteis?.map((hotel: any) => (
+                    <MenuItem key={hotel.id} value={String(hotel.id)}>
+                      {hotel.nome}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+
+              <Button
+                variant="contained"
+                startIcon={<AddIcon />}
+                onClick={adicionarHotel}
+                disabled={!hotelSelecionadoId}
+                sx={{ borderRadius: 2, minHeight: 54 }}
+              >
+                Adicionar
+              </Button>
+            </Box>
+
+            {loadingViagemHotel && (
+              <Box sx={{ display: "flex", justifyContent: "center", py: 2 }}>
+                <CircularProgress size={24} />
+              </Box>
+            )}
+
+            {errorViagemHotel && (
+              <Typography color="error" sx={{ fontWeight: 700 }}>
+                Erro ao carregar hotéis da viagem.
+              </Typography>
+            )}
+
+            {!loadingViagemHotel && !errorViagemHotel && !viagemHotel?.length && (
+              <Typography color="text.secondary">Nenhum hotel vinculado ainda.</Typography>
+            )}
+
+            {!loadingViagemHotel && !errorViagemHotel && !!viagemHotel?.length && (
+              <TableContainer sx={{ overflowX: "auto", border: "1px solid #d8e2ec", borderRadius: 2 }}>
+                <Table size="small">
+                  <TableHead>
+                    <TableRow sx={{ bgcolor: "#f4f7fb" }}>
+                      <TableCell sx={{ fontWeight: 800 }}>Hotel</TableCell>
+                      <TableCell sx={{ fontWeight: 800 }}>Identificação</TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 800 }}>Quartos</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {viagemHotel.map((item: any) => (
+                      <TableRow key={item.hotelId} hover>
+                        <TableCell>
+                          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                            <HotelIcon color="primary" fontSize="small" />
+                            <Typography sx={{ fontWeight: 700 }}>
+                              {item.hotel?.nome || `Hotel #${item.hotelId}`}
+                            </Typography>
+                          </Box>
+                        </TableCell>
+                        <TableCell>Hotel #{item.hotelId}</TableCell>
+                        <TableCell align="right">
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            startIcon={<BedroomParentIcon />}
+                            onClick={() =>
+                              navigate(`/viagens/${idViagem}/hoteis/${item.hotelId}/hospedagem`)
+                            }
+                            sx={{ borderRadius: 2 }}
+                          >
+                            Organizar
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            )}
+          </Stack>
+        </SectionCard>
+
+        <SectionCard
+          title="Ônibus da viagem"
+          description="Vincule os veículos que levarão os passageiros nesta viagem."
+        >
+          <Stack spacing={2}>
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: { xs: "1fr", sm: "1fr auto" },
+                gap: 2,
+              }}
+            >
+              <FormControl fullWidth>
+                <InputLabel>Ônibus</InputLabel>
+                <Select
+                  label="Ônibus"
+                  value={onibusSelecionadoId}
+                  onChange={(e) => setOnibusSelecionadoId(e.target.value)}
+                  disabled={loadingOnibus}
+                >
+                  {onibus?.map((item: any) => (
+                    <MenuItem key={item?.id} value={String(item?.id)}>
+                      {item?.modelo || `Ônibus #${item?.id}`} - {item?.capacidade} lugares
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+
+              <Button
+                variant="contained"
+                startIcon={<AddIcon />}
+                onClick={adicionarOnibus}
+                disabled={!onibusSelecionadoId}
+                sx={{ borderRadius: 2, minHeight: 54 }}
+              >
+                Adicionar
+              </Button>
+            </Box>
+
+            {loadingViagemOnibus && (
+              <Box sx={{ display: "flex", justifyContent: "center", py: 2 }}>
+                <CircularProgress size={24} />
+              </Box>
+            )}
+
+            {errorViagemOnibus && (
+              <Typography color="error" sx={{ fontWeight: 700 }}>
+                Erro ao carregar ônibus da viagem.
+              </Typography>
+            )}
+
+            {!loadingViagemOnibus && !errorViagemOnibus && !viagemOnibus?.length && (
+              <Typography color="text.secondary">Nenhum ônibus vinculado ainda.</Typography>
+            )}
+
+            {!loadingViagemOnibus && !errorViagemOnibus && !!viagemOnibus?.length && (
+              <TableContainer sx={{ overflowX: "auto", border: "1px solid #d8e2ec", borderRadius: 2 }}>
+                <Table size="small">
+                  <TableHead>
+                    <TableRow sx={{ bgcolor: "#f4f7fb" }}>
+                      <TableCell sx={{ fontWeight: 800 }}>Ônibus</TableCell>
+                      <TableCell sx={{ fontWeight: 800 }}>Capacidade</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {viagemOnibus.map((item: any) => (
+                      <TableRow key={item.onibusId} hover>
+                        <TableCell>
+                          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                            <DirectionsBusIcon color="primary" fontSize="small" />
+                            <Typography sx={{ fontWeight: 700 }}>
+                              {item.onibus?.modelo || `Ônibus #${item.onibusId}`}
+                            </Typography>
+                          </Box>
+                        </TableCell>
+                        <TableCell>{item.onibus?.capacidade || "-"} lugares</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            )}
+          </Stack>
+        </SectionCard>
+      </Box>
+    </AdminPage>
+  );
 }

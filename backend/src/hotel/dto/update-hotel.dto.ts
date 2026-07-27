@@ -16,4 +16,9 @@ export class UpdateHotelDto {
   @IsString()
   @MaxLength(100)
   cidade?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  imagem?: string;
 }

@@ -93,6 +93,27 @@ async function createPassageiro(
     return response.data;
 }
 
+async function getHospedagemHotel(viagemId: number, hotelId: number) {
+    const response = await api.get(`${URL}/${viagemId}/hoteis/${hotelId}/hospedagens`);
+    return response.data;
+}
+
+async function saveHospedagemHotel(
+    viagemId: number,
+    hotelId: number,
+    quartos: Array<{
+        numero: string;
+        capacidade: number;
+        clienteIds: number[];
+    }>,
+) {
+    const response = await api.post(`${URL}/${viagemId}/hoteis/${hotelId}/hospedagens`, {
+        quartos,
+    });
+
+    return response.data;
+}
+
 export const viagemService = {
     getAll,
     getById,
@@ -109,5 +130,8 @@ export const viagemService = {
     removeOnibus,
 
     getByPassageiroViagem,
-    createPassageiro
+    createPassageiro,
+
+    getHospedagemHotel,
+    saveHospedagemHotel,
 };

@@ -7,129 +7,185 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum TipoDocumento {
-  CPF
-  CERTIDAO_NASCIMENTO
-  RG
-}
-
-model Cliente {
-  id              Int            @id @default(autoincrement())
-  nome            String         @db.VarChar(150)
-  dataNascimento  DateTime?
-  tipoDocumento   TipoDocumento?
-  numeroDocumento String?        @db.VarChar(50)
-
-  telefone String? @db.VarChar(20)
-  email    String? @db.VarChar(150)
-
-  responsavelId Int?
-  responsavel   Cliente?  @relation("ResponsavelCrianca", fields: [responsavelId], references: [id])
-  dependentes   Cliente[] @relation("ResponsavelCrianca")
-
-  passageiros PassageiroViagem[]
-  hospedagens Hospedagem[]
-
-  @@unique([tipoDocumento, numeroDocumento])
-}
-
-model Onibus {
-  id         Int     @id @default(autoincrement())
-  nome       String? @db.VarChar(100)
-  modelo     String? @db.VarChar(100)
-  capacidade Int
-
-  viagens ViagemOnibus[]
-}
-
-model Viagem {
-  id          Int       @id @default(autoincrement())
-  nome        String    @db.VarChar(150)
-  destino     String?   @db.VarChar(150)
-  dataSaida   DateTime
-  dataRetorno DateTime?
-
-  onibus      ViagemOnibus[]
-  hoteis      ViagemHotel[]
-  hospedagens Hospedagem[]
-}
-
-model Hotel {
-  id       Int     @id @default(autoincrement())
-  nome     String  @db.VarChar(150)
-  endereco String? @db.VarChar(255)
-  cidade   String? @db.VarChar(100)
-
-  apartamentos Apartamento[]
-  viagens      ViagemHotel[]
-}
-
-model Apartamento {
-  id         Int    @id @default(autoincrement())
-  numero     String @db.VarChar(20)
+model apartamento {
+  id         Int          @id @default(autoincrement())
+  numero     String       @db.VarChar(20)
   capacidade Int
   hotelId    Int
+  hotel      hotel        @relation(fields: [hotelId], references: [id], onDelete: Cascade, map: "Apartamento_hotelId_fkey")
+  hospedagem hospedagem[]
 
-  hotel       Hotel        @relation(fields: [hotelId], references: [id], onDelete: Cascade)
-  hospedagens Hospedagem[]
-
-  @@unique([hotelId, numero])
+  @@unique([hotelId, numero], map: "Apartamento_hotelId_numero_key")
 }
 
-model ViagemOnibus {
-  viagemId Int
-  onibusId Int
+model cliente {
+  id               Int                    @id @default(autoincrement())
+  nome             String                 @db.VarChar(150)
+  dataNascimento   DateTime?
+  tipoDocumento    cliente_tipoDocumento?
+  numeroDocumento  String?                @db.VarChar(50)
+  telefone         String?                @db.VarChar(20)
+  email            String?                @db.VarChar(150)
+  responsavelId    Int?
+  cliente          cliente?               @relation("clienteTocliente", fields: [responsavelId], references: [id], map: "Cliente_responsavelId_fkey")
+  other_cliente    cliente[]              @relation("clienteTocliente")
+  hospedagem       hospedagem[]
+  passageiroviagem passageiroviagem[]
 
-  viagem Viagem @relation(fields: [viagemId], references: [id], onDelete: Cascade)
-  onibus Onibus @relation(fields: [onibusId], references: [id], onDelete: Cascade)
-
-  passageiros PassageiroViagem[]
-
-  @@id([viagemId, onibusId])
+  @@unique([tipoDocumento, numeroDocumento], map: "Cliente_tipoDocumento_numeroDocumento_key")
+  @@index([responsavelId], map: "Cliente_responsavelId_fkey")
 }
 
-model ViagemHotel {
-  viagemId Int
-  hotelId  Int
+model hospedagem {
+  viagemId      Int
+  apartamentoId Int
+  clienteId     Int
+  apartamento   apartamento @relation(fields: [apartamentoId], references: [id], onDelete: Cascade, map: "Hospedagem_apartamentoId_fkey")
+  cliente       cliente     @relation(fields: [clienteId], references: [id], onDelete: Cascade, map: "Hospedagem_clienteId_fkey")
+  viagem        viagem      @relation(fields: [viagemId], references: [id], onDelete: Cascade, map: "Hospedagem_viagemId_fkey")
 
-  viagem Viagem @relation(fields: [viagemId], references: [id], onDelete: Cascade)
-  hotel  Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
-
-  @@id([viagemId, hotelId])
+  @@id([viagemId, apartamentoId, clienteId])
+  @@unique([viagemId, clienteId], map: "Hospedagem_viagemId_clienteId_key")
+  @@index([apartamentoId], map: "Hospedagem_apartamentoId_fkey")
+  @@index([clienteId], map: "Hospedagem_clienteId_fkey")
 }
 
-model PassageiroViagem {
+model hotel {
+  id          Int           @id @default(autoincrement())
+  nome        String        @db.VarChar(150)
+  endereco    String?       @db.VarChar(255)
+  cidade      String?       @db.VarChar(100)
+  imagem      String?       @db.VarChar(300)
+  apartamento apartamento[]
+  viagemhotel viagemhotel[]
+}
+
+model onibus {
+  id           Int            @id @default(autoincrement())
+  nome         String?        @db.VarChar(100)
+  modelo       String?        @db.VarChar(100)
+  capacidade   Int
+  imagem       String?        @db.VarChar(300)
+  viagemonibus viagemonibus[]
+}
+
+model passageiroviagem {
   viagemId       Int
   onibusId       Int
   clienteId      Int
   numeroPoltrona Int?
-  usaPoltrona    Boolean @default(true)
-
-  viagemOnibus ViagemOnibus @relation(fields: [viagemId, onibusId], references: [viagemId, onibusId], onDelete: Cascade)
-  cliente      Cliente      @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  usaPoltrona    Boolean      @default(true)
+  cliente        cliente      @relation(fields: [clienteId], references: [id], onDelete: Cascade, map: "PassageiroViagem_clienteId_fkey")
+  viagemonibus   viagemonibus @relation(fields: [viagemId, onibusId], references: [viagemId, onibusId], onDelete: Cascade, map: "PassageiroViagem_viagemId_onibusId_fkey")
+  pagamentoCliente pagamentoCliente[]
 
   @@id([viagemId, onibusId, clienteId])
-  @@unique([viagemId, onibusId, numeroPoltrona])
-  @@unique([viagemId, clienteId])
+  @@unique([viagemId, clienteId], map: "PassageiroViagem_viagemId_clienteId_key")
+  @@unique([viagemId, onibusId, numeroPoltrona], map: "PassageiroViagem_viagemId_onibusId_numeroPoltrona_key")
+  @@index([clienteId], map: "PassageiroViagem_clienteId_fkey")
 }
 
-model Hospedagem {
-  viagemId      Int
-  apartamentoId Int
-  clienteId     Int
-
-  viagem      Viagem      @relation(fields: [viagemId], references: [id], onDelete: Cascade)
-  apartamento Apartamento @relation(fields: [apartamentoId], references: [id], onDelete: Cascade)
-  cliente     Cliente     @relation(fields: [clienteId], references: [id], onDelete: Cascade)
-
-  @@id([viagemId, apartamentoId, clienteId])
-  // Impede o mesmo cliente de ficar em dois apartamentos na mesma viagem
-  @@unique([viagemId, clienteId])
-}
-
-model Usuario {
+model usuario {
   id        Int      @id @default(autoincrement())
-  email     String   @unique @db.VarChar(150)
+  email     String   @unique(map: "Usuario_email_key") @db.VarChar(150)
   senhaHash String   @db.VarChar(255)
   criadoEm  DateTime @default(now())
+}
+
+model viagem {
+  id           Int            @id @default(autoincrement())
+  nome         String         @db.VarChar(150)
+  destino      String?        @db.VarChar(150)
+  dataSaida    DateTime
+  dataRetorno  DateTime?
+  hospedagem   hospedagem[]
+  viagemhotel  viagemhotel[]
+  viagemonibus viagemonibus[]
+}
+
+model viagemhotel {
+  viagemId Int
+  hotelId  Int
+  hotel    hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade, map: "ViagemHotel_hotelId_fkey")
+  viagem   viagem @relation(fields: [viagemId], references: [id], onDelete: Cascade, map: "ViagemHotel_viagemId_fkey")
+
+  @@id([viagemId, hotelId])
+  @@index([hotelId], map: "ViagemHotel_hotelId_fkey")
+}
+
+model viagemonibus {
+  viagemId         Int
+  onibusId         Int
+  passageiroviagem passageiroviagem[]
+  onibus           onibus             @relation(fields: [onibusId], references: [id], onDelete: Cascade, map: "ViagemOnibus_onibusId_fkey")
+  viagem           viagem             @relation(fields: [viagemId], references: [id], onDelete: Cascade, map: "ViagemOnibus_viagemId_fkey")
+
+  @@id([viagemId, onibusId])
+  @@index([onibusId], map: "ViagemOnibus_onibusId_fkey")
+}
+
+model pagamentoCliente {
+  id                 Int       @id @default(autoincrement())
+  viagemId           Int
+  clienteId          Int
+  valor              Decimal   @db.Decimal(10, 2)
+  descricao          String?   @db.VarChar(255)
+  tipo               String    @db.VarChar(50)
+  forma              String?   @db.VarChar(50)
+  status             String    @db.VarChar(50) @default("PAGO")
+  dataPagamento      DateTime?
+  dataVencimento     DateTime?
+  observacao         String?   @db.VarChar(255)
+  criadoEm           DateTime  @default(now())
+  atualizadoEm       DateTime  @updatedAt
+  passageiroviagem   passageiroviagem @relation(fields: [viagemId, clienteId], references: [viagemId, clienteId], onDelete: Cascade)
+
+  @@index([viagemId, clienteId])
+  @@map("PagamentoCliente")
+}
+
+model despesaViagem {
+  id                      Int       @id @default(autoincrement())
+  viagemId                Int
+  descricao               String    @db.VarChar(255)
+  categoria               String    @db.VarChar(50)
+  valor                   Decimal   @db.Decimal(10, 2)
+  valorTotal              Decimal   @db.Decimal(10, 2) @default(0)
+  status                  String    @db.VarChar(50) @default("ABERTA")
+  dataCriacao             DateTime  @default(now())
+  dataRealizacao          DateTime?
+  dataPagamento           DateTime?
+  dataVencimento          DateTime?
+  observacao              String?   @db.VarChar(255)
+  hotelId                 Int?
+  onibusId                Int?
+  criadoEm                DateTime  @default(now())
+  atualizadoEm            DateTime  @updatedAt
+  pagamentoDespesaViagem  pagamentoDespesaViagem[]
+
+  @@index([viagemId])
+  @@map("DespesaViagem")
+}
+
+model pagamentoDespesaViagem {
+  id                  Int       @id @default(autoincrement())
+  despesaId           Int
+  valor               Decimal   @db.Decimal(10, 2)
+  forma               String?   @db.VarChar(50)
+  status              String    @db.VarChar(50) @default("PAGO")
+  dataPagamento       DateTime?
+  dataVencimento      DateTime?
+  observacao          String?   @db.VarChar(255)
+  criadoEm            DateTime  @default(now())
+  atualizadoEm        DateTime  @updatedAt
+  despesaViagem       despesaViagem     @relation(fields: [despesaId], references: [id], onDelete: Cascade)
+
+  @@index([despesaId])
+  @@map("PagamentoDespesaViagem")
+}
+
+enum cliente_tipoDocumento {
+  CPF
+  CERTIDAO_NASCIMENTO
+  RG
 }

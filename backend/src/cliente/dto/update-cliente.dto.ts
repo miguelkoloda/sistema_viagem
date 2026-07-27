@@ -1,4 +1,4 @@
-import { TipoDocumento } from "@prisma/client";
+import { cliente_tipoDocumento } from "@prisma/client";
 import { Type } from "class-transformer";
 import {
   IsDateString,
@@ -26,8 +26,8 @@ export class UpdateClienteDto {
   numeroDocumento?: string;
 
   @IsOptional()
-  @IsEnum(TipoDocumento)
-  tipoDocumento?: TipoDocumento;
+  @IsEnum(cliente_tipoDocumento)
+  tipoDocumento?: cliente_tipoDocumento;
 
   @IsOptional()
   @IsString()

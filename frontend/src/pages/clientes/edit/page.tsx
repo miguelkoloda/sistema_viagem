@@ -1,17 +1,13 @@
-"use client";
-
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-
+import { useNavigate, useParams } from "react-router-dom";
 import {
   Box,
-  Paper,
-  Typography,
   Button,
-  TextField,
-  Stack,
   CircularProgress,
   MenuItem,
+  Stack,
+  TextField,
+  Typography,
 } from "@mui/material";
 
 import PersonIcon from "@mui/icons-material/Person";
@@ -21,13 +17,12 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import type { UpdateClient } from "../../../features/types/cliente";
 import ClienteService from "../../../features/services/ClienteService";
 import { useCliente } from "../../../features/hooks/useCliente";
+import { AdminPage, PageHeader, SectionCard } from "../../../shared/components/AdminPage";
 
 export default function EditarClientePage() {
   const params = useParams();
   const navigate = useNavigate();
-
   const { mutationUpdateCliente } = useCliente();
-
   const id = Number(params.id);
 
   const [form, setForm] = useState<UpdateClient>({
@@ -50,9 +45,7 @@ export default function EditarClientePage() {
 
         setForm({
           nome: cliente.nome ?? "",
-          dataNascimento: cliente.dataNascimento
-            ? cliente.dataNascimento.substring(0, 10)
-            : "",
+          dataNascimento: cliente.dataNascimento ? cliente.dataNascimento.substring(0, 10) : "",
           tipoDocumento: cliente.tipoDocumento ?? "CPF",
           numeroDocumento: cliente.numeroDocumento ?? "",
           telefone: cliente.telefone ?? "",
@@ -74,11 +67,7 @@ export default function EditarClientePage() {
 
   function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
     const { name, value } = event.target;
-
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setForm((prev) => ({ ...prev, [name]: value }));
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -87,21 +76,18 @@ export default function EditarClientePage() {
     try {
       setSalvando(true);
 
-      const data: UpdateClient = {
-        ...form,
-        dataNascimento: form.dataNascimento || undefined,
-        numeroDocumento: form.numeroDocumento || undefined,
-        telefone: form.telefone || undefined,
-        email: form.email || undefined,
-        responsavelId: form.responsavelId ?? null,
-      };
-
       await mutationUpdateCliente.mutateAsync({
-        id, 
-        data
+        id,
+        data: {
+          ...form,
+          dataNascimento: form.dataNascimento || undefined,
+          numeroDocumento: form.numeroDocumento || undefined,
+          telefone: form.telefone || undefined,
+          email: form.email || undefined,
+          responsavelId: form.responsavelId ?? null,
+        },
       });
 
-      alert("Cliente atualizado com sucesso");
       navigate("/clientes");
     } catch (error) {
       console.error("Erro ao atualizar cliente", error);
@@ -113,138 +99,37 @@ export default function EditarClientePage() {
 
   if (loading) {
     return (
-      <Box
-        sx={{
-          minHeight: "100vh",
-          width: "100%",
-          background:
-            "linear-gradient(135deg, #020617 0%, #0f172a 50%, #1e3a8a 100%)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <Paper
-          elevation={8}
-          sx={{
-            p: 4,
-            borderRadius: 4,
-            backgroundColor: "rgba(255,255,255,0.92)",
-            display: "flex",
-            alignItems: "center",
-            gap: 2,
-          }}
-        >
-          <CircularProgress size={28} />
-
-          <Typography sx={{ fontWeight: 600 }}>
-            Carregando cliente...
-          </Typography>
-        </Paper>
-      </Box>
+      <AdminPage maxWidth={900}>
+        <SectionCard>
+          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 2, py: 4 }}>
+            <CircularProgress size={28} />
+            <Typography sx={{ fontWeight: 700 }}>Carregando cliente...</Typography>
+          </Box>
+        </SectionCard>
+      </AdminPage>
     );
   }
 
   return (
-    <Box
-      sx={{
-        minHeight: "100vh",
-        width: "100%",
-        background:
-          "linear-gradient(135deg, #020617 0%, #0f172a 50%, #1e3a8a 100%)",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "flex-start",
-        pt: 5,
-        px: 3,
-        pb: 5,
-      }}
-    >
-      <Paper
-        elevation={8}
-        sx={{
-          width: "100%",
-          maxWidth: 900,
-          p: 4,
-          borderRadius: 4,
-          backgroundColor: "rgba(255, 255, 255, 0.92)",
-        }}
-      >
-        <Stack
-          
-          
-          sx={{
-            gap: 2,
-            direction:"row",
-            justifyContent:"space-between",
-            alignItems:"center",
-            "@media (max-width: 700px)": {
-              flexDirection: "column",
-              alignItems: "flex-start",
-            },
-          }}
-        >
-          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-            <Box
-              sx={{
-                width: 64,
-                height: 64,
-                borderRadius: 3,
-                backgroundColor: "primary.main",
-                color: "white",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-              }}
-            >
-              <PersonIcon sx={{ fontSize: 36 }} />
-            </Box>
-
-            <Box>
-              <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
-                Editar cliente
-              </Typography>
-
-              <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-                Atualize as informações cadastrais do cliente #{id}.
-              </Typography>
-            </Box>
-          </Box>
-
+    <AdminPage maxWidth={900}>
+      <PageHeader
+        title="Editar cliente"
+        description={`Atualize as informações cadastrais do cliente #${id}.`}
+        icon={<PersonIcon />}
+        action={
           <Button
+            fullWidth
             variant="outlined"
             startIcon={<ArrowBackIcon />}
             onClick={() => navigate("/clientes")}
-            sx={{
-              borderRadius: 3,
-              px: 2.5,
-              py: 1,
-              fontWeight: 700,
-              whiteSpace: "nowrap",
-            }}
+            sx={{ borderRadius: 2, minHeight: 48 }}
           >
             Voltar
           </Button>
-        </Stack>
-      </Paper>
+        }
+      />
 
-      <Paper
-        elevation={8}
-        sx={{
-          width: "100%",
-          maxWidth: 900,
-          mt: 4,
-          p: 4,
-          borderRadius: 4,
-          backgroundColor: "rgba(255, 255, 255, 0.92)",
-        }}
-      >
-        <Typography component="h2" variant="h6" sx={{ fontWeight: 700, mb: 3 }}>
-          Dados do cliente
-        </Typography>
-
+      <SectionCard title="Dados do cliente" description="Mantenha os dados simples e fáceis de conferir.">
         <Box component="form" onSubmit={handleSubmit}>
           <Stack spacing={2}>
             <TextField
@@ -259,12 +144,8 @@ export default function EditarClientePage() {
             <Box
               sx={{
                 display: "grid",
-                gridTemplateColumns: "1fr 1fr",
+                gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
                 gap: 2,
-
-                "@media (max-width: 700px)": {
-                  gridTemplateColumns: "1fr",
-                },
               }}
             >
               <TextField
@@ -274,11 +155,7 @@ export default function EditarClientePage() {
                 value={form.dataNascimento?.toString() ?? ""}
                 onChange={handleChange}
                 fullWidth
-                slotProps={{
-                  inputLabel: {
-                    shrink: true,
-                  },
-                }}
+                slotProps={{ inputLabel: { shrink: true } }}
               />
 
               <TextField
@@ -290,9 +167,7 @@ export default function EditarClientePage() {
                 fullWidth
               >
                 <MenuItem value="CPF">CPF</MenuItem>
-                <MenuItem value="CERTIDAO_NASCIMENTO">
-                  Certidão de nascimento
-                </MenuItem>
+                <MenuItem value="CERTIDAO_NASCIMENTO">Certidão de nascimento</MenuItem>
                 <MenuItem value="RG">RG</MenuItem>
               </TextField>
             </Box>
@@ -300,12 +175,8 @@ export default function EditarClientePage() {
             <Box
               sx={{
                 display: "grid",
-                gridTemplateColumns: "1fr 1fr",
+                gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
                 gap: 2,
-
-                "@media (max-width: 700px)": {
-                  gridTemplateColumns: "1fr",
-                },
               }}
             >
               <TextField
@@ -328,12 +199,8 @@ export default function EditarClientePage() {
             <Box
               sx={{
                 display: "grid",
-                gridTemplateColumns: "1fr 1fr",
+                gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
                 gap: 2,
-
-                "@media (max-width: 700px)": {
-                  gridTemplateColumns: "1fr",
-                },
               }}
             >
               <TextField
@@ -352,7 +219,6 @@ export default function EditarClientePage() {
                 value={form.responsavelId ?? ""}
                 onChange={(event) => {
                   const value = event.target.value;
-
                   setForm((prev) => ({
                     ...prev,
                     responsavelId: value ? Number(value) : null,
@@ -367,23 +233,14 @@ export default function EditarClientePage() {
                 display: "flex",
                 justifyContent: "flex-end",
                 gap: 2,
-                mt: 2,
-
-                "@media (max-width: 700px)": {
-                  flexDirection: "column-reverse",
-                },
+                flexDirection: { xs: "column-reverse", sm: "row" },
               }}
             >
               <Button
                 type="button"
                 variant="outlined"
                 onClick={() => navigate("/clientes")}
-                sx={{
-                  borderRadius: 3,
-                  px: 3,
-                  py: 1,
-                  fontWeight: 700,
-                }}
+                sx={{ borderRadius: 2, minHeight: 48 }}
               >
                 Cancelar
               </Button>
@@ -393,19 +250,14 @@ export default function EditarClientePage() {
                 variant="contained"
                 startIcon={<SaveIcon />}
                 disabled={salvando}
-                sx={{
-                  borderRadius: 3,
-                  px: 3,
-                  py: 1,
-                  fontWeight: 700,
-                }}
+                sx={{ borderRadius: 2, minHeight: 48 }}
               >
                 {salvando ? "Salvando..." : "Salvar alterações"}
               </Button>
             </Box>
           </Stack>
         </Box>
-      </Paper>
-    </Box>
+      </SectionCard>
+    </AdminPage>
   );
 }

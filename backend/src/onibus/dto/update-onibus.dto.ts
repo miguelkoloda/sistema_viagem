@@ -17,4 +17,9 @@ export class UpdateOnibusDto {
   @IsInt()
   @Min(1)
   capacidade?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  imagem?: string;
 }

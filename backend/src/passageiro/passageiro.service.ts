@@ -8,7 +8,7 @@ export class PassageiroService {
   constructor(private readonly prisma: PrismaService) {}
 
   listar(filtros: ListarPassageiroFiltrosDto) {
-    return this.prisma.passageiroViagem.findMany({
+    return this.prisma.passageiroviagem.findMany({
       where: {
         viagemId: filtros.viagemId,
         onibusId: filtros.onibusId,
@@ -22,7 +22,7 @@ export class PassageiroService {
   }
 
   criar(data: CreatePassageiroDto) {
-    return this.prisma.passageiroViagem.create({
+    return this.prisma.passageiroviagem.create({
       data: {
         viagemId: Number(data.viagemId),
         onibusId: Number(data.onibusId),
@@ -34,12 +34,34 @@ export class PassageiroService {
   }
 
   listarPorViagem(viagemId: number) {
-    return this.prisma.passageiroViagem.findMany({
+    return this.prisma.passageiroviagem.findMany({
       where: { viagemId },
       include: {
-        cliente: true,
+        cliente: {
+          include: {
+            hospedagem: {
+              where: { viagemId },
+              include: { apartamento: { include: { hotel: true } } },
+            },
+          },
+        },
       },
       orderBy: [{ onibusId: "asc" }, { numeroPoltrona: "asc" }],
     });
+  }
+
+  listarPorId(viagemId: number, clienteId: number){
+    return this.prisma.passageiroviagem.findFirst({
+      where:{viagemId, clienteId},
+      include:{
+        cliente: true,
+        pagamentoCliente: {
+          orderBy: [
+            { dataVencimento: "asc" },
+            { criadoEm: "asc" },
+          ],
+        },
+      }
+    })
   }
 }

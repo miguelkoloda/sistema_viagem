@@ -1,5 +1,5 @@
-import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { Client, CreateClient, UpdateClient, UpdateClienteMutation } from "../types/cliente";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { Client, CreateClient, UpdateClienteMutation } from "../types/cliente";
 import ClienteService from "../services/ClienteService";
 
 

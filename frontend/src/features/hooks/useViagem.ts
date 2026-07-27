@@ -41,6 +41,14 @@ export function useGetPassageirosViagem(viagemId: number) {
     });
 }
 
+export function useGetHospedagemHotelViagem(viagemId: number, hotelId: number) {
+    return useQuery({
+        queryKey: ["viagem-hotel-hospedagem", viagemId, hotelId],
+        queryFn: () => viagemService.getHospedagemHotel(viagemId, hotelId),
+        enabled: !!viagemId && !!hotelId,
+    });
+}
+
 export function useViagem() {
     const queryClient = useQueryClient();
 
@@ -205,6 +213,31 @@ export function useViagem() {
         });
     },
 });
+    const mutationSaveHospedagemHotel = useMutation({
+        mutationFn: ({
+            viagemId,
+            hotelId,
+            quartos,
+        }: {
+            viagemId: number;
+            hotelId: number;
+            quartos: Array<{
+                numero: string;
+                capacidade: number;
+                clienteIds: number[];
+            }>;
+        }) => viagemService.saveHospedagemHotel(viagemId, hotelId, quartos),
+
+        onSuccess: (_, variables) => {
+            queryClient.invalidateQueries({
+                queryKey: ["viagem-hotel-hospedagem", variables.viagemId, variables.hotelId],
+            });
+
+            queryClient.invalidateQueries({
+                queryKey: ["viagem-hoteis", variables.viagemId],
+            });
+        },
+    });
     return {
         mutationCreateViagem,
         mutationUpdateViagem,
@@ -216,6 +249,7 @@ export function useViagem() {
         mutationCreateOnibusViagem,
         mutationRemoveOnibusViagem,
 
-        mutationCreatePassageiroViagem
+        mutationCreatePassageiroViagem,
+        mutationSaveHospedagemHotel,
     };
 }

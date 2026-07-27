@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+
+<style>
+
+body{
+    font-family: Arial;
+    margin:40px;
+}
+
+h1{
+    text-align:center;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    border:1px solid #ddd;
+    padding:8px;
+}
+
+th{
+    background:#1976d2;
+    color:white;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>
+    {{viagem.destino}}
+</h1>
+
+<p>
+    Data da viagem:
+    {{formatDate viagem.dataSaida}}
+</p>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Id</th>
+
+<th>Nome</th>
+
+<th>Documento</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{{#each passengers}}
+
+<tr>
+    <td>{{inc @index}}</td>
+    <td>{{cliente.nome}}</td>
+    <td>{{cliente.numeroDocumento}}</td>
+</tr>
+
+{{/each}}
+
+</tbody>
+
+</table>
+
+</body>
+
+</html>

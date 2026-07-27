@@ -1,0 +1,142 @@
+<section class="receipt">
+    <div class="header">
+        <div class="left">
+            <h1>EXCURSÃO KOLODA</h1>
+            <h2>{{via}}</h2>
+            <p>Antonio Koloda</p>
+            <p>WhatsApp: (42) 99143-3960</p>
+        </div>
+
+        <div class="right">
+            <strong>Recibo N&ordm;</strong><br>
+            {{codigo}}<br><br>
+            <strong>Emitido em</strong><br>
+            {{formatDate dataEmissao}}
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="title">DADOS DO PASSAGEIRO</div>
+        <div class="row">
+            <div class="field">
+                <span class="label">Nome</span>
+                {{cliente.nome}}
+            </div>
+            <div class="field">
+                <span class="label">Documento</span>
+                {{cliente.numeroDocumento}}
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="field field-sm">
+                <span class="label">Telefone</span>
+                {{cliente.telefone}}
+            </div>
+            <div class="field field-sm">
+                <span class="label">Cidade</span>
+                {{cidade}}
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="title">DADOS DA VIAGEM</div>
+        <div class="row">
+            <div class="field field-sm">
+                <span class="label">Destino</span>
+                {{viagem.destino}}
+            </div>
+            <div class="field field-sm">
+                <span class="label">Saída</span>
+                {{formatDate viagem.dataSaida}}
+            </div>
+            <div class="field field-sm">
+                <span class="label">Retorno</span>
+                {{formatDate viagem.dataRetorno}}
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="field field-sm">
+                <span class="label">Local de Embarque</span>
+                {{localEmbarque}}
+            </div>
+            <div class="field field-sm">
+                <span class="label">Poltrona</span>
+                {{poltrona}}
+            </div>
+            <div class="field field-sm">
+                <span class="label">Hospedagem</span>
+                {{hospedagem}}
+            </div>
+            <div class="field field-sm">
+                <span class="label">Refeições</span>
+                {{refeicoes}}
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="title">PAGAMENTO</div>
+        <div class="payment">
+            <div class="payment-item">
+                <span class="label">Valor Total</span>
+                R$ {{valorTotal}}
+            </div>
+            <div class="payment-item">
+                <span class="label">Valor Pago</span>
+                R$ {{valorPago}}
+            </div>
+            <div class="payment-item">
+                <span class="label">Saldo</span>
+                R$ {{saldo}}
+            </div>
+            <div class="payment-item">
+                <span class="label">Prox. Pagamento</span>
+                {{#if vencimento}}R$ {{proximoPagamento}} até {{formatDate vencimento}}{{else}}Sem parcela pendente{{/if}}
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="title">OBSERVACOES</div>
+        <div class="obs">{{observacoes}}</div>
+    </div>
+
+    <div class="clause">
+        <strong>CLÁUSULA ÚNICA — POLÍTICA DE REEMBOLSO E CANCELAMENTO.</strong>
+        Após a efetivação de qualquer pagamento, seja referente ao sinal (entrada) ou ao valor integral da viagem, os valores pagos não serão restituídos em caso de desistência do contratante.
+        A devolução somente será analisada mediante documentação comprobatória de força maior, restrita às seguintes situações:
+        <b>a)</b> falecimento do passageiro ou familiar próximo; <b>b)</b> internação hospitalar do passageiro.
+    </div>
+
+    <div class="signatures">
+        <div class="signature signature-entry">
+            <div class="line"></div>
+            Ass. Coordenador<br>
+            <small>(Entrada)</small>
+        </div>
+        <div class="signature signature-entry">
+            <div class="line"></div>
+            Ass. Passageiro<br>
+            <small>(Entrada)</small>
+        </div>
+        <div class="signature signature-settlement">
+            <div class="line"></div>
+            Ass. Coordenador<br>
+            <small>(Quitação)</small>
+        </div>
+        <div class="signature signature-settlement">
+            <div class="line"></div>
+            Ass. Passageiro<br>
+            <small>(Quitação)</small>
+        </div>
+    </div>
+
+    <div class="footer">
+        <strong>EXCURSÃO KOLODA</strong><br>
+        Responsável: Antonio Koloda &nbsp;|&nbsp; WhatsApp: (42) 99143-3960 &nbsp;|&nbsp;
+        Documento emitido em {{formatDate dataEmissao}}
+    </div>
+</section>
