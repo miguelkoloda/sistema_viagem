@@ -13,9 +13,16 @@ type LoginResponse = {
     };
 };
 
+type CadastroData = LoginData;
+
 async function login(data: LoginData) : Promise<LoginResponse> {
     const response = await api.post("/auth/login", data);
     return response.data; 
+}
+
+async function cadastro(data: CadastroData): Promise<LoginResponse> {
+    const response = await api.post("/auth/cadastro", data);
+    return response.data;
 }
 
 async function me(){
@@ -24,6 +31,7 @@ async function me(){
 }
 
 export const AuthService = {
-    login, 
+    login,
+    cadastro,
     me
 }

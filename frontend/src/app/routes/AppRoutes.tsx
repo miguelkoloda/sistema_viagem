@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import { DashboardPage } from "../../pages/dashboard/page";
 import { ViagensPage } from "../../pages/viagens/page";
 import { ViagemDetalhesPage } from "../../pages/viagens/detalhes/page";
@@ -15,12 +15,14 @@ import { NovaViagemPage } from "../../pages/viagens/new/page";
 import { CreatePassageiroViagemPage } from "../../pages/viagens/passageiros/new/page";
 import { DashboardLayout } from "../../shared/layouts/DashboardLayout";
 import { RelatoriosPage } from "../../pages/relatorios/page";
+import { CadastroPage } from "../../pages/cadastro/page";
 
 export function AppRoutes() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <Routes>
         <Route path="/login" element={<LoginPage/>}/>
+        <Route path="/cadastro" element={<CadastroPage/>}/>
 
         <Route element={<ProtectedRoute/>}>
         <Route element={<DashboardLayout/>}>
@@ -54,6 +56,6 @@ export function AppRoutes() {
 
         <Route path="*" element={<h1>Página não encontrada</h1>} />
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   );
 }

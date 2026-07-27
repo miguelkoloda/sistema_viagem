@@ -6,9 +6,11 @@ import { ValidationPipe } from "@nestjs/common";
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  app.enableCors({
-    origin: "http://localhost:5173",
-  });
+  const corsOrigins = (process.env.CORS_ORIGINS || "http://localhost:5173")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/$/, ""))
+    .filter(Boolean);
+  app.enableCors({ origin: corsOrigins });
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -18,8 +20,9 @@ async function bootstrap() {
     }),
   );
 
-  await app.listen(3002);
-  console.log("Servidor NestJS rodando na porta 3002");
+  const port = Number(process.env.PORT || 3002);
+  await app.listen(port);
+  console.log(`Servidor NestJS rodando na porta ${port}`);
 }
 
 bootstrap();
