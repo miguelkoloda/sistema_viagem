@@ -1,0 +1,232 @@
+.finance-summary {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.finance-metric {
+  padding: 15px !important;
+  border-color: #dce3ea !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+.finance-metric p {
+  font-size: 11px;
+  color: #718096;
+  margin-bottom: 5px;
+}
+
+.finance-metric strong {
+  font-size: 17px;
+  color: #1b2b40;
+  font-weight: 700;
+}
+
+.finance-metric.positive strong,
+.money-positive {
+  color: #168052 !important;
+}
+
+.finance-metric.negative strong {
+  color: #c53b42;
+}
+
+.finance-metric.warning strong {
+  color: #a56a00;
+}
+
+.finance-tabs {
+  margin-bottom: 18px;
+  border-color: #dce3ea !important;
+  border-radius: 8px !important;
+}
+
+.finance-tabs .MuiTab-root {
+  font-size: 13px;
+  text-transform: none;
+}
+
+.finance-filters {
+  display: grid;
+  grid-template-columns: minmax(250px, 1fr) 180px 190px;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.finance-table {
+  border: 1px solid #e1e6ec;
+  border-radius: 7px;
+}
+
+.table-primary {
+  font-size: 12.5px !important;
+  font-weight: 650 !important;
+  color: #1b2b40;
+}
+
+.table-secondary {
+  font-size: 10.5px !important;
+  color: #7a899b;
+}
+
+.finance-status {
+  font-size: 9px !important;
+  height: 21px !important;
+  font-weight: 700 !important;
+  border-radius: 4px !important;
+}
+
+.finance-status.quitado,
+.finance-status.paga,
+.finance-status.pago {
+  background: #e1f5e9;
+  color: #187447;
+}
+
+.finance-status.pendente,
+.finance-status.parcial,
+.finance-status.aberta {
+  background: #fff2d8;
+  color: #936000;
+}
+
+.finance-status.vencido,
+.finance-status.vencida,
+.finance-status.cancelado,
+.finance-status.cancelada {
+  background: #fde7e8;
+  color: #b52832;
+}
+
+.finance-status.sem_valor {
+  background: #edf0f4;
+  color: #667485;
+}
+
+.expense-form {
+  display: grid;
+  grid-template-columns: 170px minmax(220px, 1fr) 150px 170px auto;
+  gap: 10px;
+}
+
+.dialog-totals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.dialog-section-title {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #26384f;
+  margin: 20px 0 10px !important;
+}
+
+.inline-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+
+.payment-form {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr) auto;
+  gap: 9px;
+}
+
+.expense-payment {
+  grid-template-columns:
+    minmax(100px, 0.8fr)
+    minmax(110px, 0.8fr)
+    minmax(130px, 1fr)
+    minmax(170px, 1.1fr)
+    auto;
+}
+
+.expense-payment button {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+
+.history-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  border-bottom: 1px solid #e8ecf0;
+  padding: 9px 2px;
+}
+
+.history-row strong,
+.history-row small {
+  display: block;
+}
+
+.history-row strong {
+  font-size: 12px;
+}
+
+.history-row small {
+  font-size: 10px;
+  color: #7a899b;
+  margin-top: 2px;
+}
+
+@media (max-width: 1100px) {
+  .finance-summary {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .expense-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .expense-form button {
+    grid-column: span 2;
+  }
+
+  .payment-form {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .payment-form button {
+    grid-column: span 3;
+  }
+}
+
+@media (max-width: 1100px) {
+  .finance-summary {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .expense-payment {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .expense-payment button {
+    grid-column: span 2;
+  }
+
+  .finance-filters,
+  .expense-form,
+  .payment-form,
+  .expense-payment {
+    grid-template-columns: 1fr;
+  }
+
+  .expense-form button,
+  .payment-form button {
+    grid-column: span 1;
+  }
+
+  .dialog-totals {
+    grid-template-columns: 1fr;
+  }
+
+  .finance-table {
+    overflow-x: auto;
+  }
+}

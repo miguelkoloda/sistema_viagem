@@ -23,6 +23,7 @@ import DirectionsBusIcon from "@mui/icons-material/DirectionsBus";
 import AddIcon from "@mui/icons-material/Add";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import BedroomParentIcon from "@mui/icons-material/BedroomParent";
+import PaymentsIcon from "@mui/icons-material/Payments";
 
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -93,6 +94,15 @@ export function ViagemDetalhesPage() {
         description="Confira os dados principais e vincule hotéis e ônibus à viagem."
         icon={<TravelExploreIcon />}
         action={
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+          <Button
+            variant="contained"
+            startIcon={<PaymentsIcon />}
+            fullWidth
+            onClick={() => navigate(`/viagens/${idViagem}/financeiro`)}
+          >
+            Financeiro
+          </Button>
           <Button
             fullWidth
             variant="outlined"
@@ -102,6 +112,7 @@ export function ViagemDetalhesPage() {
           >
             Voltar para viagens
           </Button>
+          </Stack>
         }
       />
 

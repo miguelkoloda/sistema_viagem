@@ -16,6 +16,7 @@ import { CreatePassageiroViagemPage } from "../../pages/viagens/passageiros/new/
 import { DashboardLayout } from "../../shared/layouts/DashboardLayout";
 import { RelatoriosPage } from "../../pages/relatorios/page";
 import { CadastroPage } from "../../pages/cadastro/page";
+import { FinanceiroViagemPage } from "../../pages/viagens/financeiro/page";
 
 export function AppRoutes() {
   return (
@@ -36,6 +37,7 @@ export function AppRoutes() {
         <Route path="/viagens/:viagemId/passageiros" element={< ViagemPassageirosPage/>} />
         <Route path="/viagens/:viagemId/passageiros/new" element={< CreatePassageiroViagemPage/>} />
         <Route path="/viagens/:viagemId/detalhes" element={< ViagemDetalhesPage/>} />
+        <Route path="/viagens/:viagemId/financeiro" element={<FinanceiroViagemPage />} />
         <Route path="/viagens/:viagemId/hoteis/:hotelId/hospedagem" element={<HospedagemHotelPage />} />
         
         {/* clientes */}

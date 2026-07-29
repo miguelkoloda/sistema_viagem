@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import {
+  Autocomplete,
   Avatar, Box, Button, Chip, CircularProgress, IconButton, InputAdornment,
   MenuItem, Pagination, Paper, Stack, Table, TableBody, TableCell,
   TableContainer, TableHead, TableRow, TextField, Tooltip, Typography,
@@ -19,10 +20,12 @@ import { useCliente, useGetCliente } from "../../features/hooks/useCliente";
 import type { Client } from "../../features/types/cliente";
 import { ConfirmDialog } from "../../shared/components/ConfirmDialog";
 import "./clientes.css";
+import { useDebounce } from "../../features/hooks/useDebounce";
+import { useGetCidade } from "../../features/hooks/useCidade";
 
 type TipoDocumento = "CPF" | "CERTIDAO_NASCIMENTO" | "RG" | "";
-type ClienteForm = { nome: string; telefone: string; email: string; dataNascimento: string; tipoDocumento: TipoDocumento; numeroDocumento: string; responsavelId: number | null };
-const initialForm: ClienteForm = { nome: "", telefone: "", email: "", dataNascimento: "", tipoDocumento: "", numeroDocumento: "", responsavelId: null };
+type ClienteForm = { nome: string; telefone: string; email: string; dataNascimento: string; cidadeId: number | null; tipoDocumento: TipoDocumento; numeroDocumento: string; responsavelId: number | null };
+const initialForm: ClienteForm = { nome: "", telefone: "", email: "", dataNascimento: "",cidadeId: 0, tipoDocumento: "", numeroDocumento: "", responsavelId: null };
 const avatarColors = ["#2563eb", "#7c3aed", "#0891b2", "#16a34a", "#ea580c"];
 
 function idade(data?: string | null) {
@@ -56,6 +59,11 @@ export function ClientesPage() {
   const [ordem, setOrdem] = useState("nome-asc");
   const [pagina, setPagina] = useState(1);
   const [porPagina, setPorPagina] = useState(10);
+  const [buscaCidade, setBuscaCidade] = useState("");
+
+  const buscaDebounced = useDebounce(buscaCidade, 400);
+
+  const { data: cidades = [] } = useGetCidade({ nome: buscaDebounced })
 
   const responsaveisIds = useMemo(() => new Set(clientes.map((c) => c.responsavelId).filter(Boolean)), [clientes]);
   const responsaveis = clientes.filter((c) => (idade(c.dataNascimento) ?? 18) >= 18);
@@ -87,6 +95,8 @@ export function ClientesPage() {
     setClienteSelecionado(null);
   }
 
+  console.log(clientesFiltrados)
+
   const fieldSx = { "& .MuiOutlinedInput-root": { borderRadius: "8px", bgcolor: "#fff", height: 42 }, "& .MuiInputBase-input": { fontSize: 13.5 } };
 
   return (
@@ -104,6 +114,20 @@ export function ClientesPage() {
           <Box className="field"><label>Data de nascimento</label><TextField type="date" value={dados.dataNascimento} onChange={(e) => setDados({ ...dados, dataNascimento: e.target.value })} fullWidth sx={fieldSx} /></Box>
           <Box className="field"><label>Tipo de documento</label><TextField select value={dados.tipoDocumento} onChange={(e) => setDados({ ...dados, tipoDocumento: e.target.value as TipoDocumento })} fullWidth sx={fieldSx}><MenuItem value="">Selecione</MenuItem><MenuItem value="CPF">CPF</MenuItem><MenuItem value="RG">RG</MenuItem><MenuItem value="CERTIDAO_NASCIMENTO">Certidão de nascimento</MenuItem></TextField></Box>
           <Box className="field document-field"><label>Número do documento</label><TextField placeholder="Digite o número do documento" value={dados.numeroDocumento} onChange={(e) => setDados({ ...dados, numeroDocumento: e.target.value })} fullWidth sx={fieldSx} /></Box>
+          <Box className="field document-field"><label>Cidade</label><Autocomplete disablePortal options={cidades} filterOptions={(options) => options} getOptionLabel={(cidade) => `${cidade.nome} - ${cidade.uf}`} isOptionEqualToValue={(option, value) => option.id === value.id}
+            onInputChange={(_, novoValor, motivo) => {
+              if (motivo === "input") {
+                setBuscaCidade(novoValor);
+              }
+            }}
+            onChange={(_, cidade) => {
+              setDados({...dados, cidadeId: cidade?.id ?? null });
+            }}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Cidade"/>)}
+                fullWidth sx={fieldSx}/></Box>
           <Box className="field responsible-field"><label>Responsável (opcional)</label><TextField select value={dados.responsavelId ?? ""} onChange={(e) => setDados({ ...dados, responsavelId: e.target.value === "" ? null : Number(e.target.value) })} fullWidth sx={fieldSx}><MenuItem value="">Selecione o responsável</MenuItem>{responsaveis.map((r) => <MenuItem key={r.id} value={r.id}>{r.nome}</MenuItem>)}</TextField></Box>
           <Box className="form-actions"><Button variant="outlined" startIcon={<CleaningServicesOutlinedIcon />} onClick={() => setDados(initialForm)}>Limpar</Button><Button variant="contained" startIcon={<PersonAddAlt1Icon />} disabled={mutationCreateCliente.isPending} onClick={onSubmit}>{mutationCreateCliente.isPending ? "Cadastrando..." : "Cadastrar cliente"}</Button></Box>
         </Box>
@@ -128,17 +152,19 @@ export function ClientesPage() {
         {isLoading ? <Box className="loading"><CircularProgress /></Box> : isError ? <Typography color="error" sx={{ p: 3 }}>Erro ao carregar clientes.</Typography> : (
           <TableContainer className="clients-table-wrap">
             <Table size="small">
-              <TableHead><TableRow><TableCell>Cliente</TableCell><TableCell>Contato</TableCell><TableCell>Documento</TableCell><TableCell>Nascimento</TableCell><TableCell>Responsável</TableCell><TableCell>Status</TableCell><TableCell align="center">Ações</TableCell></TableRow></TableHead>
+              <TableHead><TableRow><TableCell>Cliente</TableCell><TableCell>Contato</TableCell><TableCell>Documento</TableCell><TableCell>Nascimento</TableCell><TableCell>Cidade</TableCell><TableCell>Responsável</TableCell><TableCell>Status</TableCell><TableCell align="center">Ações</TableCell></TableRow></TableHead>
               <TableBody>{exibidos.map((cliente) => {
                 const clientAge = idade(cliente.dataNascimento);
                 const responsavel = clientes.find((c) => c.id === cliente.responsavelId);
                 const ehMenor = clientAge !== null && clientAge < 18;
                 const ehResponsavel = responsaveisIds.has(cliente.id);
+                const cidade = cliente.cidade?.nome || "Não informado";
                 return <TableRow key={cliente.id} hover>
                   <TableCell><Stack direction="row" spacing={1.2} sx={{ alignItems: "center" }}><Avatar sx={{ bgcolor: `${avatarColors[cliente.id % avatarColors.length]}18`, color: avatarColors[cliente.id % avatarColors.length] }}>{iniciais(cliente.nome)}</Avatar><Box><Typography className="client-name">{cliente.nome}</Typography><Typography className="client-id">ID: {String(cliente.id).padStart(3, "0")}</Typography></Box></Stack></TableCell>
                   <TableCell><Typography className="primary-cell">{cliente.telefone || "—"}</Typography><Typography className="secondary-cell">{cliente.email || "—"}</Typography></TableCell>
                   <TableCell>{cliente.tipoDocumento ? `${cliente.tipoDocumento.replace("CERTIDAO_NASCIMENTO", "Certidão")} ${cliente.numeroDocumento || ""}` : cliente.numeroDocumento || "—"}</TableCell>
                   <TableCell><Typography className="primary-cell">{formatarData(cliente.dataNascimento)}</Typography>{clientAge !== null && <Typography className="secondary-cell">{clientAge} anos</Typography>}</TableCell>
+                  <TableCell>{cidade}</TableCell>
                   <TableCell>{responsavel?.nome || "—"}</TableCell>
                   <TableCell><Chip size="small" label={ehMenor ? "Menor" : ehResponsavel ? "Responsável" : "Ativo"} className={ehMenor ? "status minor" : ehResponsavel ? "status responsible" : "status active"} /></TableCell>
                   <TableCell align="center"><Tooltip title="Editar"><IconButton className="edit-action" onClick={() => navigate(`${cliente.id}`)}><EditIcon /></IconButton></Tooltip><Tooltip title="Excluir"><IconButton className="delete-action" onClick={() => setClienteSelecionado(cliente)}><DeleteOutlineIcon /></IconButton></Tooltip></TableCell>

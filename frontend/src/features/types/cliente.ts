@@ -27,10 +27,13 @@ export type Client = {
     email?: string;
     dataNascimento: string;
     responsavelId?: number;
+    cidadeId?: number | null;
+    cidade?: {
+        nome: string;
+    } | null;
 }
 
 export type UpdateClienteMutation = {
   id: number;
   data: UpdateClient;
 };
-
