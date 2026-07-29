@@ -24,6 +24,7 @@
     "argon2": "^0.44.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
+    "exceljs": "^4.4.0",
     "express": "^5.2.1",
     "handlebars": "^4.7.9",
     "puppeteer": "^25.3.0",
@@ -33,9 +34,12 @@
   "devDependencies": {
     "@nestjs/cli": "^11.0.23",
     "@types/express": "^5.0.6",
-    "@types/node": "^25.9.0",
+    "@types/node": "^25.9.5",
     "prisma": "^6.19.3",
-    "tsx": "^4.22.2",
+    "tsx": "^4.23.1",
     "typescript": "^6.0.3"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   }
 }

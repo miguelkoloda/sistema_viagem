@@ -5,6 +5,7 @@ import {
   IsEnum,
   IsInt,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsString,
   MaxLength,
@@ -35,6 +36,12 @@ export class CreateClienteDto {
   @IsString()
   @MaxLength(20)
   telefone?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  cidadeId?: number;
 
   @IsOptional()
   @IsEmail()

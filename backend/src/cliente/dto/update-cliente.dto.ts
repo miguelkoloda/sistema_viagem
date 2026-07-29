@@ -35,6 +35,12 @@ export class UpdateClienteDto {
   telefone?: string;
 
   @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  cidadeId?: number | null;
+
+  @IsOptional()
   @IsEmail()
   @MaxLength(150)
   email?: string;

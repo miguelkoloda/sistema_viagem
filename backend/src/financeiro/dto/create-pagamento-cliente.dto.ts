@@ -1,5 +1,12 @@
 import { Type } from "class-transformer";
-import { IsDateString, IsNumber, IsOptional, IsString, MaxLength, Min } from "class-validator";
+import {
+  IsDateString,
+  IsNumber,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+} from "class-validator";
 
 export class CreatePagamentoClienteDto {
   @Type(() => Number)

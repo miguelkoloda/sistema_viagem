@@ -12,6 +12,13 @@ export class ClienteService {
       orderBy: {
         nome: "asc",
       },
+      include:{
+        cidade:{
+          select:{
+            nome: true 
+          }
+        }
+      }
     });
   }
 
