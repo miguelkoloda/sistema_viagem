@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "types": ["node"],
+    "types": ["node", "express", "multer"],
     "target": "ES2022",
     "module": "CommonJS",
     "moduleResolution": "Node",

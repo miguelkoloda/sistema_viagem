@@ -436,3 +436,17 @@
         align-items: flex-start
     }
 }
+
+.client-section-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+}
+
+.client-title-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}

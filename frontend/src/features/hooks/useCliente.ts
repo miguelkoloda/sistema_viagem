@@ -66,9 +66,24 @@ export const useCliente = ()=>{
         }
     })
 
+    const mutationCargaCliente = useMutation({
+        mutationFn: ( file: File ) => ClienteService.cargaClientes(file),
+
+        onSuccess:()=>{
+            queryClient.invalidateQueries({
+                queryKey:["clientes"],
+            })
+        },
+
+        onError: (error)=> {
+            console.error(error, " Erro ao realizar carga de cliente(s)!")
+        }
+    })
+
     return {
         mutationCreateCliente,
         mutationUpdateCliente,
-        mutationRemoveCliente
+        mutationRemoveCliente,
+        mutationCargaCliente
     }
 }

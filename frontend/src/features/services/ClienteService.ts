@@ -31,6 +31,17 @@ async function remove(id: number):Promise<Client>{
     return response.data;
 }
 
+async function cargaClientes(file: File){
+    const formData = new FormData();
+    formData.append("arquivo", file);
+
+    await api.post(`${URL}/importar`, formData, {
+        headers:{
+            "Content-Type": "multipart/form-data"
+        }
+    })
+}
+
 export default {
-    getAll, create, getById, update, remove
+    getAll, create, getById, update, remove, cargaClientes
 }

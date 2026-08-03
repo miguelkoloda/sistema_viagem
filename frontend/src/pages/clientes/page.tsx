@@ -22,6 +22,7 @@ import { ConfirmDialog } from "../../shared/components/ConfirmDialog";
 import "./clientes.css";
 import { useDebounce } from "../../features/hooks/useDebounce";
 import { useGetCidade } from "../../features/hooks/useCidade";
+import { ImportarPlanilha } from "../../shared/components/ImportarPlanilha";
 
 type TipoDocumento = "CPF" | "CERTIDAO_NASCIMENTO" | "RG" | "";
 type ClienteForm = { nome: string; telefone: string; email: string; dataNascimento: string; cidadeId: number | null; tipoDocumento: TipoDocumento; numeroDocumento: string; responsavelId: number | null };
@@ -103,9 +104,24 @@ export function ClientesPage() {
     <Box className="clients-page">
       <Paper className="client-panel client-form-panel" elevation={0}>
         <Box className="client-section-title">
-          <Box className="title-icon purple"><PersonOutlineIcon /></Box>
-          <Box><Typography component="h1">Novo cliente</Typography><Typography>Preencha os dados do passageiro. Os campos com * são obrigatórios.</Typography></Box>
+      <Box className="client-title-content">
+        <Box className="title-icon purple">
+          <PersonOutlineIcon />
         </Box>
+
+        <Box>
+          <Typography component="h1">
+            Novo cliente
+          </Typography>
+
+          <Typography>
+            Preencha os dados do passageiro. Os campos com * são obrigatórios.
+          </Typography>
+        </Box>
+      </Box>
+
+      <ImportarPlanilha />
+    </Box>
 
         <Box className="client-form-grid">
           <Box className="field name-field"><label>Nome completo *</label><TextField placeholder="Digite o nome completo" value={dados.nome} onChange={(e) => setDados({ ...dados, nome: e.target.value })} fullWidth sx={fieldSx} /></Box>
