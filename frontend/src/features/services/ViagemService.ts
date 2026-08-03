@@ -1,5 +1,5 @@
 import { api } from "../../shared/utils/axios";
-import type { CreateViagem, UpdateViagem } from "../types/viagem";
+import type { CreateViagem, DashboardPendencias, UpdateViagem } from "../types/viagem";
 
 const URL = "viagem";
 
@@ -10,6 +10,11 @@ async function getAll() {
 
 async function getById(id: number) {
     const response = await api.get(`${URL}/${id}`);
+    return response.data;
+}
+
+async function getPendencias(): Promise<DashboardPendencias> {
+    const response = await api.get(`${URL}/dashboard/pendencias`);
     return response.data;
 }
 
@@ -93,6 +98,23 @@ async function createPassageiro(
     return response.data;
 }
 
+async function updateEmbarque(viagemId: number, clienteId: number, status: string) {
+    const response = await api.put(`${URL}/${viagemId}/passageiros/${clienteId}/embarque`, { status });
+    return response.data;
+}
+
+export type PassageiroLoteRequest = {
+    clienteId: number;
+    onibusId: number;
+    usaPoltrona: boolean;
+    numeroPoltrona: number | null;
+};
+
+async function createPassageirosEmLote(viagemId: number, passageiros: PassageiroLoteRequest[]) {
+    const response = await api.post(`${URL}/${viagemId}/passageiros/lote`, { passageiros });
+    return response.data;
+}
+
 async function getHospedagemHotel(viagemId: number, hotelId: number) {
     const response = await api.get(`${URL}/${viagemId}/hoteis/${hotelId}/hospedagens`);
     return response.data;
@@ -117,6 +139,7 @@ async function saveHospedagemHotel(
 export const viagemService = {
     getAll,
     getById,
+    getPendencias,
     create,
     update,
     remove,
@@ -131,6 +154,8 @@ export const viagemService = {
 
     getByPassageiroViagem,
     createPassageiro,
+    updateEmbarque,
+    createPassageirosEmLote,
 
     getHospedagemHotel,
     saveHospedagemHotel,

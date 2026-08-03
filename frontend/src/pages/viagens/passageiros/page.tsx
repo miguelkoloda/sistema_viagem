@@ -1,4 +1,6 @@
+import { useState } from "react";
 import {
+  Alert,
   Box,
   Button,
   Chip,
@@ -17,15 +19,30 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ChairIcon from "@mui/icons-material/Chair";
 import DirectionsBusIcon from "@mui/icons-material/DirectionsBus";
 import AddIcon from "@mui/icons-material/Add";
+import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
+import Stack from "@mui/material/Stack";
 
 import { useNavigate, useParams } from "react-router-dom";
 import { useGetByIdViagem, useGetPassageirosViagem } from "../../../features/hooks/useViagem";
 import { AdminPage, PageHeader, SectionCard } from "../../../shared/components/AdminPage";
+import { baixarRelatorioPoltronas } from "../../../features/services/DownloadRelatorio";
+
+type PassageiroViagemItem = {
+  viagemId: number;
+  clienteId: number;
+  onibusId: number;
+  numeroPoltrona?: number | null;
+  usaPoltrona: boolean;
+  cliente?: { nome?: string; numeroDocumento?: string; telefone?: string };
+  viagemonibus?: { onibus?: { nome?: string; modelo?: string } };
+};
 
 export function ViagemPassageirosPage() {
   const navigate = useNavigate();
   const { viagemId } = useParams();
   const idViagem = Number(viagemId);
+  const [gerandoPdf, setGerandoPdf] = useState(false);
+  const [erroPdf, setErroPdf] = useState("");
 
   const {
     data: viagem,
@@ -38,6 +55,19 @@ export function ViagemPassageirosPage() {
     isLoading: loadingPassageiros,
     isError: errorPassageiros,
   } = useGetPassageirosViagem(idViagem);
+
+  async function gerarMapaPoltronas() {
+    try {
+      setGerandoPdf(true);
+      setErroPdf("");
+      await baixarRelatorioPoltronas(idViagem, `poltronas-${viagem?.nome || idViagem}.pdf`);
+    } catch (error: unknown) {
+      const mensagem = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setErroPdf(mensagem || "Não foi possível gerar a lista de poltronas.");
+    } finally {
+      setGerandoPdf(false);
+    }
+  }
 
   return (
     <AdminPage>
@@ -101,16 +131,13 @@ export function ViagemPassageirosPage() {
         title="Lista de passageiros"
         description="A tabela ajuda a conferir documento, telefone, ônibus e poltrona sem abrir outra tela."
         action={
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => navigate(`/viagens/${idViagem}/passageiros/new`)}
-            sx={{ borderRadius: 2, minHeight: 48 }}
-          >
-            Adicionar passageiro
-          </Button>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+            <Button variant="outlined" startIcon={gerandoPdf ? <CircularProgress size={18} /> : <PictureAsPdfIcon />} onClick={gerarMapaPoltronas} disabled={gerandoPdf} sx={{ borderRadius: 2, minHeight: 48 }}>Lista de poltronas PDF</Button>
+            <Button variant="contained" startIcon={<AddIcon />} onClick={() => navigate(`/viagens/${idViagem}/passageiros/new`)} sx={{ borderRadius: 2, minHeight: 48 }}>Adicionar passageiros</Button>
+          </Stack>
         }
       >
+        {erroPdf && <Alert severity="error" onClose={() => setErroPdf("")} sx={{ mb: 2 }}>{erroPdf}</Alert>}
         {loadingPassageiros && (
           <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
             <CircularProgress />
@@ -144,9 +171,9 @@ export function ViagemPassageirosPage() {
               </TableHead>
 
               <TableBody>
-                {passageiros.map((item: any) => {
+                {passageiros.map((item: PassageiroViagemItem) => {
                   const cliente = item.cliente;
-                  const onibus = item.onibus || item.viagemOnibus?.onibus;
+                  const onibus = item.viagemonibus?.onibus;
 
                   return (
                     <TableRow key={`${item.viagemId}-${item.clienteId}`} hover>
@@ -163,7 +190,7 @@ export function ViagemPassageirosPage() {
                       <TableCell>
                         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                           <DirectionsBusIcon fontSize="small" color="primary" />
-                          <Typography>{onibus?.modelo || `Ônibus #${item.onibusId}`}</Typography>
+                          <Typography>{onibus?.nome || onibus?.modelo || `Ônibus #${item.onibusId}`}</Typography>
                         </Box>
                       </TableCell>
                       <TableCell>

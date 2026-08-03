@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<style>
+@page { size: A4 portrait; margin: 10mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #172033; font-size: 10px; }
+.bus-page { page-break-after: always; }
+.bus-page:last-child { page-break-after: auto; }
+.header { border-bottom: 2px solid #164e63; padding-bottom: 4mm; margin-bottom: 4mm; display: flex; justify-content: space-between; gap: 8mm; }
+.header h1 { margin: 0 0 1.5mm; color: #164e63; font-size: 19px; }
+.header p { margin: .7mm 0; }
+.summary { min-width: 45mm; border: 1px solid #b9c8d3; border-radius: 3px; padding: 2.5mm; background: #f4f8fa; }
+.summary strong { display: block; font-size: 16px; color: #164e63; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th { background: #164e63; color: #fff; text-align: left; font-size: 9px; padding: 2mm; }
+td { border: 1px solid #c9d3dc; height: 4.6mm; padding: 1mm 2mm; }
+tr:nth-child(even) td { background: #f7f9fb; }
+.seat { width: 20mm; text-align: center; font-weight: bold; }
+.check { width: 13mm; text-align: center; }
+.check-box { display: inline-block; width: 3.5mm; height: 3.5mm; border: 1.2px solid #172033; vertical-align: middle; }
+.document { width: 42mm; }
+.empty { color: #a0acb6; }
+.footer { margin-top: 3mm; display: flex; justify-content: space-between; color: #64748b; font-size: 8px; }
+</style>
+</head>
+<body>
+{{#each onibus}}
+<section class="bus-page">
+  <header class="header">
+    <div>
+      <h1>Lista de poltronas</h1>
+      <p><strong>Viagem:</strong> {{../viagem.nome}}</p>
+      <p><strong>Destino:</strong> {{../viagem.destino}}</p>
+      <p><strong>Saída:</strong> {{formatDate ../viagem.dataSaida}}</p>
+      <p><strong>Ônibus:</strong> {{nome}}{{#if modelo}} · {{modelo}}{{/if}}</p>
+    </div>
+    <div class="summary">
+      <strong>{{ocupadas}} / {{capacidade}}</strong>
+      poltronas ocupadas
+    </div>
+  </header>
+  <table>
+    <thead><tr><th class="check">Chegou</th><th class="seat">Poltrona</th><th>Passageiro</th><th class="document">Documento</th></tr></thead>
+    <tbody>
+    {{#each poltronas}}
+      <tr><td class="check"><span class="check-box"></span></td><td class="seat">{{numero}}</td><td>{{#if nome}}{{nome}}{{else}}<span class="empty"></span>{{/if}}</td><td>{{documento}}</td></tr>
+    {{/each}}
+    </tbody>
+  </table>
+  <footer class="footer"><span>Poltronas sem passageiro permanecem em branco.</span><span>Gerado em {{formatDate ../geradoEm}}</span></footer>
+</section>
+{{/each}}
+</body>
+</html>

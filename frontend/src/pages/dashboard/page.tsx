@@ -1,16 +1,17 @@
 import type { ReactNode } from "react";
-import { Box, Button, CircularProgress, Paper, Typography } from "@mui/material";
+import { Alert, Box, Button, Chip, CircularProgress, Paper, Typography } from "@mui/material";
 import DirectionsBusIcon from "@mui/icons-material/DirectionsBus";
 import TravelExploreIcon from "@mui/icons-material/TravelExplore";
 import PersonIcon from "@mui/icons-material/Person";
 import HotelIcon from "@mui/icons-material/Hotel";
 import AddIcon from "@mui/icons-material/Add";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import { useNavigate } from "react-router-dom";
 import { useGetCliente } from "../../features/hooks/useCliente";
 import { useGetHoteis } from "../../features/hooks/useHotel";
 import { useGetOnibus } from "../../features/hooks/useOnibus";
-import { useGetViagem } from "../../features/hooks/useViagem";
+import { useGetPendenciasDashboard, useGetViagem } from "../../features/hooks/useViagem";
 import "./dashboard.css";
 
 const quickActions = [
@@ -43,6 +44,7 @@ export function DashboardPage() {
   const { data: clientes = [] } = useGetCliente({});
   const { data: hoteis = [] } = useGetHoteis({});
   const { data: onibus = [] } = useGetOnibus({});
+  const { data: pendencias, isLoading: carregandoPendencias, isError: erroPendencias } = useGetPendenciasDashboard();
   const viagensRecentes = viagens.slice(0, 5);
 
   return (
@@ -62,6 +64,22 @@ export function DashboardPage() {
         <Metric title="Ônibus" value={onibus.length} icon={<DirectionsBusIcon />} path="/onibus" />
       </section>
 
+      <Paper className="dashboard-section" elevation={0} sx={{ mb: 2.5 }}>
+        <Box className="section-heading">
+          <Box><Typography component="h2">Central de pendências</Typography><Typography>O que precisa de atenção nas viagens ativas</Typography></Box>
+          <WarningAmberIcon sx={{ color: "#d97706" }} />
+        </Box>
+        {carregandoPendencias ? <Box className="dashboard-loading"><CircularProgress size={28} /></Box> : erroPendencias ? <Alert severity="error">Não foi possível carregar as pendências.</Alert> : pendencias?.itens.length === 0 ? <Alert severity="success">Tudo em ordem. Nenhuma pendência encontrada.</Alert> : (
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(2, 1fr)" }, gap: 1.25 }}>
+            {pendencias?.itens.map((item, index) => <button key={`${item.viagemId}-${item.tipo}-${index}`} className="pending-row" onClick={() => navigate(item.path)}>
+              <span><strong>{item.titulo}</strong><small>{item.descricao}</small></span>
+              <Chip size="small" label={item.severidade === "alta" ? "Urgente" : item.severidade === "media" ? "Atenção" : "Revisar"} color={item.severidade === "alta" ? "error" : item.severidade === "media" ? "warning" : "default"} variant="outlined" />
+              <ArrowForwardIcon />
+            </button>)}
+          </Box>
+        )}
+      </Paper>
+
       <Box className="dashboard-content">
         <Paper className="dashboard-section trips-section" elevation={0}>
           <Box className="section-heading">
@@ -75,7 +93,7 @@ export function DashboardPage() {
             <Box className="trip-list">
               {viagensRecentes.map((viagem: any) => (
                 <button key={viagem.id} className="trip-row" onClick={() => navigate(`/viagens/${viagem.id}/detalhes`)}>
-                  <span className="trip-date"><strong>{formatDate(viagem.dataInicio || viagem.data)}</strong><small>{viagem.dataFim ? `até ${formatDate(viagem.dataFim)}` : ""}</small></span>
+                  <span className="trip-date"><strong>{formatDate(viagem.dataSaida)}</strong><small>{viagem.dataRetorno ? `até ${formatDate(viagem.dataRetorno)}` : ""}</small></span>
                   <span className="trip-main"><strong>{viagem.nome || `Viagem #${viagem.id}`}</strong><small>{viagem.destino || "Destino não informado"}</small></span>
                   <span className="trip-open">Abrir <ArrowForwardIcon /></span>
                 </button>

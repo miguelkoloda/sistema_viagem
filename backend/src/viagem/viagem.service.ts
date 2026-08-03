@@ -17,6 +17,61 @@ export class ViagemService {
         })
     }
 
+    async getPendenciasDashboard() {
+        const agora = new Date();
+        const viagens = await this.prisma.viagem.findMany({
+            where: { status: { notIn: ["CONCLUIDA", "CANCELADA"] } },
+            orderBy: { dataSaida: "asc" },
+            include: {
+                viagemonibus: {
+                    include: {
+                        onibus: true,
+                        passageiroviagem: {
+                            include: {
+                                cliente: { include: { hospedagem: true } },
+                                pagamentoCliente: true,
+                            },
+                        },
+                    },
+                },
+                viagemhotel: true,
+            },
+        });
+
+        const itens: Array<{ tipo: string; severidade: string; titulo: string; descricao: string; viagemId: number; path: string }> = [];
+        let pagamentosVencidos = 0;
+        let passageirosSemPoltrona = 0;
+        let passageirosSemQuarto = 0;
+
+        for (const viagem of viagens) {
+            const passageiros = viagem.viagemonibus.flatMap((item) => item.passageiroviagem);
+            const semPoltrona = passageiros.filter((item) => item.usaPoltrona && !item.numeroPoltrona).length;
+            const semQuarto = viagem.viagemhotel.length > 0
+                ? passageiros.filter((item) => !item.cliente.hospedagem.some((hospedagem) => hospedagem.viagemId === viagem.id)).length
+                : 0;
+            const vencidos = passageiros.flatMap((item) => item.pagamentoCliente).filter(
+                (pagamento) => pagamento.status === "PENDENTE" && pagamento.dataVencimento && pagamento.dataVencimento < agora,
+            ).length;
+            const capacidade = viagem.viagemonibus.reduce((total, item) => total + item.onibus.capacidade, 0);
+            const ocupacao = capacidade > 0 ? passageiros.length / capacidade : 0;
+
+            pagamentosVencidos += vencidos;
+            passageirosSemPoltrona += semPoltrona;
+            passageirosSemQuarto += semQuarto;
+
+            if (vencidos) itens.push({ tipo: "PAGAMENTO", severidade: "alta", titulo: `${vencidos} pagamento(s) vencido(s)`, descricao: viagem.nome, viagemId: viagem.id, path: `/viagens/${viagem.id}/financeiro` });
+            if (semPoltrona) itens.push({ tipo: "POLTRONA", severidade: "media", titulo: `${semPoltrona} passageiro(s) sem poltrona`, descricao: viagem.nome, viagemId: viagem.id, path: `/viagens/${viagem.id}/passageiros` });
+            if (semQuarto) itens.push({ tipo: "HOSPEDAGEM", severidade: "media", titulo: `${semQuarto} passageiro(s) sem quarto`, descricao: viagem.nome, viagemId: viagem.id, path: `/viagens/${viagem.id}/detalhes` });
+            if (ocupacao >= 0.9) itens.push({ tipo: "LOTACAO", severidade: ocupacao >= 1 ? "alta" : "baixa", titulo: `Lotação em ${Math.round(ocupacao * 100)}%`, descricao: `${passageiros.length} de ${capacidade} lugares em ${viagem.nome}`, viagemId: viagem.id, path: `/viagens/${viagem.id}/operacao` });
+            if (!viagem.localEmbarque || !viagem.horarioEmbarque) itens.push({ tipo: "OPERACAO", severidade: "baixa", titulo: "Dados de embarque incompletos", descricao: viagem.nome, viagemId: viagem.id, path: `/viagens/${viagem.id}/detalhes` });
+        }
+
+        return {
+            resumo: { pagamentosVencidos, passageirosSemPoltrona, passageirosSemQuarto, viagensAtivas: viagens.length },
+            itens: itens.slice(0, 12),
+        };
+    }
+
     getById(id: number){
         return this.prisma.viagem.findUnique({
             where: {id}
@@ -116,6 +171,77 @@ export class ViagemService {
                 },
             }
         })
+    }
+
+    updateEmbarque(viagemId: number, clienteId: number, status: string) {
+        return this.prisma.passageiroviagem.update({
+            where: { viagemId_clienteId: { viagemId, clienteId } },
+            data: {
+                statusEmbarque: status,
+                horarioEmbarque: status === "EMBARCADO" ? new Date() : null,
+            },
+            include: { cliente: true, viagemonibus: { include: { onibus: true } } },
+        });
+    }
+
+    async insertPassageirosToViagem(viagemId: number, passageiros: InsertPassageiroViagemDto[]) {
+        const clienteIds = passageiros.map((item) => item.clienteId);
+        if (new Set(clienteIds).size !== clienteIds.length) {
+            throw new ConflictException("Um cliente foi selecionado mais de uma vez");
+        }
+
+        const onibusIds = [...new Set(passageiros.map((item) => item.onibusId))];
+        const onibusDaViagem = await this.prisma.viagemonibus.findMany({
+            where: { viagemId, onibusId: { in: onibusIds } },
+            include: { onibus: true },
+        });
+        if (onibusDaViagem.length !== onibusIds.length) {
+            throw new ConflictException("Todos os onibus precisam estar vinculados a viagem");
+        }
+
+        const existentes = await this.prisma.passageiroviagem.findMany({
+            where: { viagemId, clienteId: { in: clienteIds } },
+            include: { cliente: true },
+        });
+        if (existentes.length) {
+            throw new ConflictException(`${existentes.map((item) => item.cliente.nome).join(", ")} ja esta(ao) nesta viagem`);
+        }
+
+        const assentos = passageiros.filter((item) => item.usaPoltrona && item.numeroPoltrona);
+        const chavesAssentos = assentos.map((item) => `${item.onibusId}:${item.numeroPoltrona}`);
+        if (new Set(chavesAssentos).size !== chavesAssentos.length) {
+            throw new ConflictException("A mesma poltrona foi informada para mais de um passageiro");
+        }
+
+        for (const item of assentos) {
+            const onibus = onibusDaViagem.find((vinculo) => vinculo.onibusId === item.onibusId)?.onibus;
+            if (onibus && Number(item.numeroPoltrona) > onibus.capacidade) {
+                throw new ConflictException(`A poltrona ${item.numeroPoltrona} excede a capacidade do onibus ${onibus.nome || onibus.id}`);
+            }
+        }
+
+        const assentosOcupados = assentos.length ? await this.prisma.passageiroviagem.findMany({
+            where: {
+                viagemId,
+                OR: assentos.map((item) => ({ onibusId: item.onibusId, numeroPoltrona: item.numeroPoltrona })),
+            },
+        }) : [];
+        if (assentosOcupados.length) {
+            throw new ConflictException(`A poltrona ${assentosOcupados[0].numeroPoltrona} ja esta ocupada`);
+        }
+
+        return this.prisma.$transaction(
+            passageiros.map((item) => this.prisma.passageiroviagem.create({
+                data: {
+                    viagemId,
+                    clienteId: item.clienteId,
+                    onibusId: item.onibusId,
+                    usaPoltrona: item.usaPoltrona,
+                    numeroPoltrona: item.usaPoltrona ? item.numeroPoltrona : null,
+                },
+                include: { cliente: true, viagemonibus: { include: { onibus: true } } },
+            })),
+        );
     }
 
    async insertPassageiroToViagem(

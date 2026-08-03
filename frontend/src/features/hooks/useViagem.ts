@@ -17,6 +17,10 @@ export function useGetByIdViagem(id: number) {
     });
 }
 
+export function useGetPendenciasDashboard() {
+    return useQuery({ queryKey: ["dashboard-pendencias"], queryFn: viagemService.getPendencias });
+}
+
 export function useGetHoteisViagem(viagemId: number) {
     return useQuery({
         queryKey: ["viagem-hoteis", viagemId],
@@ -238,6 +242,22 @@ export function useViagem() {
             });
         },
     });
+    const mutationUpdateEmbarque = useMutation({
+        mutationFn: ({ viagemId, clienteId, status }: { viagemId: number; clienteId: number; status: string }) =>
+            viagemService.updateEmbarque(viagemId, clienteId, status),
+        onSuccess: (_, variables) => {
+            queryClient.invalidateQueries({ queryKey: ["viagem-passageiros", variables.viagemId] });
+            queryClient.invalidateQueries({ queryKey: ["dashboard-pendencias"] });
+        },
+    });
+    const mutationCreatePassageirosEmLote = useMutation({
+        mutationFn: ({ viagemId, passageiros }: { viagemId: number; passageiros: Array<{ clienteId: number; onibusId: number; usaPoltrona: boolean; numeroPoltrona: number | null }> }) =>
+            viagemService.createPassageirosEmLote(viagemId, passageiros),
+        onSuccess: (_, variables) => {
+            queryClient.invalidateQueries({ queryKey: ["viagem-passageiros", variables.viagemId] });
+            queryClient.invalidateQueries({ queryKey: ["dashboard-pendencias"] });
+        },
+    });
     return {
         mutationCreateViagem,
         mutationUpdateViagem,
@@ -251,5 +271,7 @@ export function useViagem() {
 
         mutationCreatePassageiroViagem,
         mutationSaveHospedagemHotel,
+        mutationUpdateEmbarque,
+        mutationCreatePassageirosEmLote,
     };
 }

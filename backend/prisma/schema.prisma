@@ -90,6 +90,8 @@ model passageiroviagem {
   clienteId        Int
   numeroPoltrona   Int?
   usaPoltrona      Boolean            @default(true)
+  statusEmbarque   String             @default("PENDENTE") @db.VarChar(30)
+  horarioEmbarque  DateTime?
   cliente          cliente            @relation(fields: [clienteId], references: [id], onDelete: Cascade, map: "PassageiroViagem_clienteId_fkey")
   viagemonibus     viagemonibus       @relation(fields: [viagemId, onibusId], references: [viagemId, onibusId], onDelete: Cascade, map: "PassageiroViagem_viagemId_onibusId_fkey")
   pagamentoCliente pagamentoCliente[]
@@ -113,6 +115,13 @@ model viagem {
   destino      String?        @db.VarChar(150)
   dataSaida    DateTime
   dataRetorno  DateTime?
+  status       String          @default("PLANEJAMENTO") @db.VarChar(30)
+  localEmbarque String?        @db.VarChar(255)
+  horarioEmbarque DateTime?
+  coordenadorNome String?      @db.VarChar(150)
+  coordenadorTelefone String?  @db.VarChar(20)
+  pontosParada String?         @db.Text
+  observacoes  String?         @db.Text
   hospedagem   hospedagem[]
   viagemhotel  viagemhotel[]
   viagemonibus viagemonibus[]

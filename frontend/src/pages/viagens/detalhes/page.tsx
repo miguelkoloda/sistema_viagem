@@ -24,6 +24,7 @@ import AddIcon from "@mui/icons-material/Add";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import BedroomParentIcon from "@mui/icons-material/BedroomParent";
 import PaymentsIcon from "@mui/icons-material/Payments";
+import HowToRegIcon from "@mui/icons-material/HowToReg";
 
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -35,6 +36,7 @@ import {
 import { useGetHoteis } from "../../../features/hooks/useHotel";
 import { useGetOnibus } from "../../../features/hooks/useOnibus";
 import { AdminPage, PageHeader, SectionCard } from "../../../shared/components/AdminPage";
+import { ViagemOperacionalForm } from "./ViagemOperacionalForm";
 
 export function ViagemDetalhesPage() {
   const navigate = useNavigate();
@@ -95,6 +97,15 @@ export function ViagemDetalhesPage() {
         icon={<TravelExploreIcon />}
         action={
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+          <Button
+            variant="contained"
+            color="success"
+            startIcon={<HowToRegIcon />}
+            fullWidth
+            onClick={() => navigate(`/viagens/${idViagem}/operacao`)}
+          >
+            Operação
+          </Button>
           <Button
             variant="contained"
             startIcon={<PaymentsIcon />}
@@ -159,6 +170,8 @@ export function ViagemDetalhesPage() {
           </Box>
         )}
       </SectionCard>
+
+      {viagem && <ViagemOperacionalForm key={viagem.id} viagem={viagem} />}
 
       <Box
         sx={{

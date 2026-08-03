@@ -86,6 +86,46 @@ export class ReportService {
         return this.renderPdf(html);
     }
 
+    async generatePoltronasPdf(viagemId: number) {
+        const [viagem, vinculosOnibus, passageiros] = await Promise.all([
+            this.viagemRepository.getById(viagemId),
+            this.viagemRepository.getOnibus(viagemId),
+            this.viagemRepository.getPassageiro(viagemId),
+        ]);
+
+        if (!viagem) throw new NotFoundException("Viagem nao encontrada");
+        if (!vinculosOnibus.length) throw new NotFoundException("Nenhum onibus vinculado a esta viagem");
+
+        const onibus = vinculosOnibus.map((vinculo) => {
+            const capacidade = vinculo.onibus.capacidade;
+            const passageirosDoOnibus = passageiros.filter((passageiro) => passageiro.onibusId === vinculo.onibusId);
+            const poltronas = Array.from({ length: capacidade }, (_, index) => {
+                const numero = index + 1;
+                const passageiro = passageirosDoOnibus.find(
+                    (item) => item.usaPoltrona && item.numeroPoltrona === numero,
+                );
+                return {
+                    numero,
+                    nome: passageiro?.cliente.nome || "",
+                    documento: passageiro?.cliente.numeroDocumento || "",
+                };
+            });
+
+            return {
+                nome: vinculo.onibus.nome || vinculo.onibus.modelo || `Onibus #${vinculo.onibusId}`,
+                modelo: vinculo.onibus.modelo || "",
+                capacidade,
+                ocupadas: passageirosDoOnibus.filter((item) => item.usaPoltrona && item.numeroPoltrona).length,
+                poltronas,
+            };
+        });
+
+        const source = fs.readFileSync(this.templatePath("seat-list-report.hbs"), "utf8");
+        this.registerHelpers();
+        const html = Handlebars.compile(source)({ viagem, onibus, geradoEm: new Date() });
+        return this.renderPdf(html);
+    }
+
     async generateReciboPdf(
         viagemId: number,
         passageiroId: number,

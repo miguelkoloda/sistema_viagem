@@ -27,6 +27,20 @@ export class ReportController {
         res.end(pdf);
     }
 
+    @Get("viagem/:id/poltronas/pdf")
+    async poltronasPdf(
+        @Param("id", ParseIntPipe) id: number,
+        @Res() res: Response,
+    ) {
+        const pdf = await this.reportService.generatePoltronasPdf(id);
+        res.set({
+            "Content-Type": "application/pdf",
+            "Content-Disposition": `attachment; filename=poltronas-viagem-${id}.pdf`,
+            "Content-Length": pdf.length,
+        });
+        res.end(pdf);
+    }
+
     @Get("recibo/:viagemId/:passageiroId")
     async recibo(
         @Param("viagemId", ParseIntPipe) viagemId: number,

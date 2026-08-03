@@ -1,250 +1,122 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
-  Box,
-  Button,
-  Checkbox,
-  CircularProgress,
-  FormControl,
-  FormControlLabel,
-  InputLabel,
-  MenuItem,
-  Select,
-  Stack,
-  TextField,
-  Typography,
+  Alert, Box, Button, Checkbox, Chip, CircularProgress, FormControlLabel, MenuItem,
+  Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography,
 } from "@mui/material";
-
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import PersonAddIcon from "@mui/icons-material/PersonAdd";
+import GroupAddIcon from "@mui/icons-material/GroupAdd";
 import SaveIcon from "@mui/icons-material/Save";
-
+import SearchIcon from "@mui/icons-material/Search";
 import { useNavigate, useParams } from "react-router-dom";
-import {
-  useGetByIdViagem,
-  useGetOnibusViagem,
-  useViagem,
-} from "../../../../features/hooks/useViagem";
+import { useGetByIdViagem, useGetOnibusViagem, useGetPassageirosViagem, useViagem } from "../../../../features/hooks/useViagem";
 import { useGetCliente } from "../../../../features/hooks/useCliente";
+import type { Client } from "../../../../features/types/cliente";
 import { AdminPage, PageHeader, SectionCard } from "../../../../shared/components/AdminPage";
+
+type ConfigPassageiro = { onibusId: string; usaPoltrona: boolean; numeroPoltrona: string };
+type OnibusViagem = { onibusId: number; onibus?: { nome?: string; modelo?: string; capacidade: number } };
+type PassageiroExistente = { clienteId: number };
 
 export function CreatePassageiroViagemPage() {
   const navigate = useNavigate();
   const { viagemId } = useParams();
   const idViagem = Number(viagemId);
+  const [busca, setBusca] = useState("");
+  const [selecionados, setSelecionados] = useState<Record<number, ConfigPassageiro>>({});
+  const [erro, setErro] = useState("");
 
-  const [clienteId, setClienteId] = useState("");
-  const [onibusId, setOnibusId] = useState("");
-  const [numeroPoltrona, setNumeroPoltrona] = useState("");
-  const [usaPoltrona, setUsaPoltrona] = useState(true);
+  const { data: viagem } = useGetByIdViagem(idViagem);
+  const { data: clientes = [], isLoading: loadingClientes, isError: errorClientes } = useGetCliente({});
+  const { data: onibusViagem = [], isLoading: loadingOnibus, isError: errorOnibus } = useGetOnibusViagem(idViagem);
+  const { data: passageirosExistentes = [] } = useGetPassageirosViagem(idViagem);
+  const { mutationCreatePassageirosEmLote } = useViagem();
 
-  const { data: viagem, isLoading: loadingViagem, isError: errorViagem } =
-    useGetByIdViagem(idViagem);
-  const {
-    data: clientes,
-    isLoading: loadingClientes,
-    isError: errorClientes,
-  } = useGetCliente({});
-  const {
-    data: onibusViagem,
-    isLoading: loadingOnibusViagem,
-    isError: errorOnibusViagem,
-  } = useGetOnibusViagem(idViagem);
+  const onibus = onibusViagem as OnibusViagem[];
+  const idsExistentes = useMemo(() => new Set((passageirosExistentes as PassageiroExistente[]).map((item) => item.clienteId)), [passageirosExistentes]);
+  const clientesDisponiveis = useMemo(() => (clientes as Client[]).filter((cliente) => {
+    const termo = busca.trim().toLocaleLowerCase("pt-BR");
+    const corresponde = !termo || [cliente.nome, cliente.numeroDocumento, cliente.telefone].some((valor) => valor?.toLocaleLowerCase("pt-BR").includes(termo));
+    return !idsExistentes.has(cliente.id) && corresponde;
+  }), [clientes, idsExistentes, busca]);
+  const quantidade = Object.keys(selecionados).length;
 
-  const passageiroMutation = useViagem();
-
-  async function salvarPassageiro() {
-    if (!clienteId || !onibusId) return;
-
-    const poltronaFormatada = numeroPoltrona.trim();
-
-    if (usaPoltrona && !poltronaFormatada) {
-      window.alert("Informe o número da poltrona.");
-      return;
-    }
-
-    await passageiroMutation.mutationCreatePassageiroViagem.mutateAsync({
-      viagemId: idViagem,
-      clienteId: Number(clienteId),
-      onibusId: Number(onibusId),
-      usaPoltrona,
-      numeroPoltrona: usaPoltrona ? Number(poltronaFormatada) : null,
+  function alternarCliente(clienteId: number, marcado: boolean) {
+    setSelecionados((atual) => {
+      const proximo = { ...atual };
+      if (!marcado) delete proximo[clienteId];
+      else proximo[clienteId] = { onibusId: onibus.length === 1 ? String(onibus[0].onibusId) : "", usaPoltrona: true, numeroPoltrona: "" };
+      return proximo;
     });
-
-    navigate(`/viagens/${idViagem}/passageiros`);
   }
 
-  return (
-    <AdminPage maxWidth={900}>
-      <PageHeader
-        title="Adicionar passageiro"
-        description="Escolha um cliente cadastrado, o ônibus da viagem e a poltrona quando houver."
-        icon={<PersonAddIcon />}
-        action={
-          <Button
-            fullWidth
-            variant="outlined"
-            startIcon={<ArrowBackIcon />}
-            onClick={() => navigate(`/viagens/${idViagem}/passageiros`)}
-            sx={{ borderRadius: 2, minHeight: 48 }}
-          >
-            Voltar
-          </Button>
-        }
-      />
+  function atualizar(clienteId: number, dados: Partial<ConfigPassageiro>) {
+    setSelecionados((atual) => ({ ...atual, [clienteId]: { ...atual[clienteId], ...dados } }));
+  }
 
-      <SectionCard title="Viagem selecionada">
-        {loadingViagem && (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-            <CircularProgress size={24} />
-            <Typography sx={{ fontWeight: 700 }}>Carregando viagem...</Typography>
-          </Box>
-        )}
+  function selecionarVisiveis(marcado: boolean) {
+    setSelecionados((atual) => {
+      const proximo = { ...atual };
+      for (const cliente of clientesDisponiveis) {
+        if (!marcado) delete proximo[cliente.id];
+        else if (!proximo[cliente.id]) proximo[cliente.id] = { onibusId: onibus.length === 1 ? String(onibus[0].onibusId) : "", usaPoltrona: true, numeroPoltrona: "" };
+      }
+      return proximo;
+    });
+  }
 
-        {errorViagem && (
-          <Typography color="error" sx={{ fontWeight: 700 }}>
-            Erro ao carregar viagem.
-          </Typography>
-        )}
+  async function salvar() {
+    setErro("");
+    const entradas = Object.entries(selecionados);
+    const incompleto = entradas.find(([, config]) => !config.onibusId || (config.usaPoltrona && !config.numeroPoltrona));
+    if (incompleto) {
+      setErro("Informe o ônibus e a poltrona de todos os passageiros selecionados.");
+      return;
+    }
+    const assentos = entradas.filter(([, config]) => config.usaPoltrona).map(([, config]) => `${config.onibusId}:${config.numeroPoltrona}`);
+    if (new Set(assentos).size !== assentos.length) {
+      setErro("A mesma poltrona foi escolhida para mais de um passageiro.");
+      return;
+    }
+    try {
+      await mutationCreatePassageirosEmLote.mutateAsync({
+        viagemId: idViagem,
+        passageiros: entradas.map(([clienteId, config]) => ({ clienteId: Number(clienteId), onibusId: Number(config.onibusId), usaPoltrona: config.usaPoltrona, numeroPoltrona: config.usaPoltrona ? Number(config.numeroPoltrona) : null })),
+      });
+      navigate(`/viagens/${idViagem}/passageiros`);
+    } catch (errorRequest: unknown) {
+      const mensagem = (errorRequest as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setErro(mensagem || "Não foi possível adicionar os passageiros.");
+    }
+  }
 
-        {viagem && (
-          <Box>
-            <Typography sx={{ fontWeight: 800, fontSize: 22 }}>{viagem.nome}</Typography>
-            <Typography sx={{ color: "text.secondary" }}>
-              {viagem.destino || "Destino não informado"}
-            </Typography>
-          </Box>
-        )}
-      </SectionCard>
+  const todosVisiveisSelecionados = clientesDisponiveis.length > 0 && clientesDisponiveis.every((cliente) => !!selecionados[cliente.id]);
 
-      <SectionCard
-        title="Dados do passageiro"
-        description="Campos obrigatórios: cliente, ônibus e poltrona quando marcada."
-      >
-        <Stack spacing={2.5}>
-          <FormControl fullWidth>
-            <InputLabel>Cliente</InputLabel>
-            <Select
-              label="Cliente"
-              value={clienteId}
-              onChange={(e) => setClienteId(e.target.value)}
-              disabled={loadingClientes}
-            >
-              {clientes?.map((cliente: any) => (
-                <MenuItem key={cliente.id} value={String(cliente.id)}>
-                  {cliente.nome}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-
-          {errorClientes && (
-            <Typography color="error" sx={{ fontWeight: 700 }}>
-              Erro ao carregar clientes.
-            </Typography>
-          )}
-
-          <FormControl fullWidth>
-            <InputLabel>Ônibus</InputLabel>
-            <Select
-              label="Ônibus"
-              value={onibusId}
-              onChange={(e) => setOnibusId(e.target.value)}
-              disabled={loadingOnibusViagem}
-            >
-              {onibusViagem?.map((item: any) => (
-                <MenuItem key={item.onibusId} value={String(item.onibusId)}>
-                  {item.onibus?.modelo || `Ônibus #${item.onibusId}`}
-                  {item.onibus?.capacidade ? ` - ${item.onibus.capacidade} lugares` : ""}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-
-          {errorOnibusViagem && (
-            <Typography color="error" sx={{ fontWeight: 700 }}>
-              Erro ao carregar ônibus da viagem.
-            </Typography>
-          )}
-
-          {!loadingOnibusViagem && !errorOnibusViagem && onibusViagem?.length === 0 && (
-            <Typography color="text.secondary">
-              Nenhum ônibus foi vinculado a esta viagem ainda.
-            </Typography>
-          )}
-
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
-              gap: 2,
-              alignItems: "center",
-            }}
-          >
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={usaPoltrona}
-                  onChange={(e) => {
-                    setUsaPoltrona(e.target.checked);
-
-                    if (!e.target.checked) {
-                      setNumeroPoltrona("");
-                    }
-                  }}
-                />
-              }
-              label="Passageiro usa poltrona"
-            />
-
-            <TextField
-              label="Número da poltrona"
-              type="number"
-              value={numeroPoltrona}
-              onChange={(e) => setNumeroPoltrona(e.target.value)}
-              fullWidth
-              disabled={!usaPoltrona}
-            />
-          </Box>
-
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "flex-end",
-              gap: 2,
-              flexDirection: { xs: "column-reverse", sm: "row" },
-            }}
-          >
-            <Button
-              variant="outlined"
-              onClick={() => navigate(`/viagens/${idViagem}/passageiros`)}
-              sx={{ borderRadius: 2, minHeight: 48 }}
-            >
-              Cancelar
-            </Button>
-
-            <Button
-              variant="contained"
-              startIcon={
-                passageiroMutation.mutationCreatePassageiroViagem.isPending ? (
-                  <CircularProgress size={18} color="inherit" />
-                ) : (
-                  <SaveIcon />
-                )
-              }
-              onClick={salvarPassageiro}
-              disabled={
-                passageiroMutation.mutationCreatePassageiroViagem.isPending ||
-                !clienteId ||
-                !onibusId ||
-                (usaPoltrona && !numeroPoltrona)
-              }
-              sx={{ borderRadius: 2, minHeight: 48 }}
-            >
-              Salvar passageiro
-            </Button>
-          </Box>
-        </Stack>
-      </SectionCard>
-    </AdminPage>
-  );
+  return <AdminPage>
+    <PageHeader title="Adicionar passageiros" description="Selecione vários clientes e configure ônibus e poltrona antes de salvar." icon={<GroupAddIcon />} action={<Button fullWidth variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(`/viagens/${idViagem}/passageiros`)}>Voltar</Button>} />
+    <SectionCard title={viagem?.nome || "Viagem selecionada"} description={viagem?.destino || "Escolha os passageiros que participarão desta viagem."} action={<Chip color="primary" variant="outlined" label={`${quantidade} selecionado(s)`} />}>
+      {errorClientes || errorOnibus ? <Alert severity="error">Erro ao carregar clientes ou ônibus da viagem.</Alert> : onibus.length === 0 && !loadingOnibus ? <Alert severity="warning">Vincule pelo menos um ônibus à viagem antes de adicionar passageiros.</Alert> : <>
+        <TextField fullWidth label="Buscar cliente" placeholder="Nome, documento ou telefone" value={busca} onChange={(event) => setBusca(event.target.value)} slotProps={{ input: { startAdornment: <SearchIcon sx={{ mr: 1, color: "text.secondary" }} /> } }} sx={{ mb: 2 }} />
+        {erro && <Alert severity="error" onClose={() => setErro("")} sx={{ mb: 2 }}>{erro}</Alert>}
+        {loadingClientes || loadingOnibus ? <Box sx={{ py: 5, textAlign: "center" }}><CircularProgress /></Box> : <TableContainer sx={{ border: "1px solid #dce3ea", borderRadius: 2, maxHeight: 560 }}>
+          <Table stickyHeader size="small">
+            <TableHead><TableRow><TableCell padding="checkbox"><Checkbox checked={todosVisiveisSelecionados} indeterminate={!todosVisiveisSelecionados && clientesDisponiveis.some((cliente) => !!selecionados[cliente.id])} onChange={(event) => selecionarVisiveis(event.target.checked)} /></TableCell><TableCell>Cliente</TableCell><TableCell sx={{ minWidth: 210 }}>Ônibus</TableCell><TableCell sx={{ minWidth: 165 }}>Usa poltrona</TableCell><TableCell sx={{ minWidth: 145 }}>Poltrona</TableCell></TableRow></TableHead>
+            <TableBody>{clientesDisponiveis.map((cliente) => {
+              const config = selecionados[cliente.id];
+              return <TableRow key={cliente.id} hover selected={!!config}>
+                <TableCell padding="checkbox"><Checkbox checked={!!config} onChange={(event) => alternarCliente(cliente.id, event.target.checked)} /></TableCell>
+                <TableCell><Typography sx={{ fontWeight: 700 }}>{cliente.nome}</Typography><Typography sx={{ color: "text.secondary", fontSize: 12 }}>{cliente.numeroDocumento || cliente.telefone || "Sem documento ou telefone"}</Typography></TableCell>
+                <TableCell><TextField select fullWidth size="small" value={config?.onibusId || ""} onChange={(event) => atualizar(cliente.id, { onibusId: event.target.value })} disabled={!config}><MenuItem value="">Selecione</MenuItem>{onibus.map((item) => <MenuItem key={item.onibusId} value={String(item.onibusId)}>{item.onibus?.nome || item.onibus?.modelo || `Ônibus #${item.onibusId}`} · {item.onibus?.capacidade} lugares</MenuItem>)}</TextField></TableCell>
+                <TableCell><FormControlLabel control={<Checkbox checked={config?.usaPoltrona ?? true} onChange={(event) => atualizar(cliente.id, { usaPoltrona: event.target.checked, numeroPoltrona: event.target.checked ? config?.numeroPoltrona || "" : "" })} disabled={!config} />} label="Sim" /></TableCell>
+                <TableCell><TextField size="small" type="number" value={config?.numeroPoltrona || ""} onChange={(event) => atualizar(cliente.id, { numeroPoltrona: event.target.value })} disabled={!config || !config.usaPoltrona} slotProps={{ htmlInput: { min: 1 } }} /></TableCell>
+              </TableRow>;
+            })}{clientesDisponiveis.length === 0 && <TableRow><TableCell colSpan={5}><Typography sx={{ py: 3, textAlign: "center", color: "text.secondary" }}>Nenhum cliente disponível. Os clientes já vinculados não aparecem nesta lista.</Typography></TableCell></TableRow>}</TableBody>
+          </Table>
+        </TableContainer>}
+      </>}
+    </SectionCard>
+    <Stack direction={{ xs: "column-reverse", sm: "row" }} spacing={2} sx={{ justifyContent: "flex-end" }}>
+      <Button variant="outlined" onClick={() => navigate(`/viagens/${idViagem}/passageiros`)}>Cancelar</Button>
+      <Button variant="contained" startIcon={mutationCreatePassageirosEmLote.isPending ? <CircularProgress size={18} color="inherit" /> : <SaveIcon />} disabled={!quantidade || !onibus.length || mutationCreatePassageirosEmLote.isPending} onClick={salvar}>{mutationCreatePassageirosEmLote.isPending ? "Adicionando..." : `Adicionar ${quantidade} passageiro(s)`}</Button>
+    </Stack>
+  </AdminPage>;
 }

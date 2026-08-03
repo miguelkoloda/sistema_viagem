@@ -11,3 +11,13 @@
 .dashboard-side { display:flex;flex-direction:column;gap:18px }.shortcut-list { padding:5px 14px 14px }.shortcut-list button { width:100%;min-height:51px;border:0;border-bottom:1px solid #edf0f3;background:#fff;color:#25364b;display:grid;grid-template-columns:28px 1fr auto;align-items:center;text-align:left;gap:9px;cursor:pointer }.shortcut-list button:last-child { border-bottom:0 }.shortcut-list button:hover strong { color:#0b5f82 }.shortcut-list button span { color:#62758b;display:grid;place-items:center }.shortcut-list button span svg { font-size:19px }.shortcut-list button strong { font-size:13px;font-weight:600 }.shortcut-list button>svg { font-size:16px;color:#a2acb8 }.support-card { padding:20px }.support-card p { color:#718096;font-size:12px;line-height:1.55;margin:7px 0 9px }.support-card button { padding-left:0;min-height:32px;font-size:12px }
 @media(max-width:950px){.metrics-grid{grid-template-columns:repeat(2,1fr)}.dashboard-metric:nth-child(2){border-right:0}.dashboard-metric:nth-child(-n+2){border-bottom:1px solid #e5eaf0}.dashboard-content{grid-template-columns:1fr}.dashboard-side{display:grid;grid-template-columns:1fr 1fr}}
 @media(max-width:650px){.dashboard-page{padding:24px 16px 36px}.dashboard-heading{align-items:flex-start;gap:18px;flex-direction:column}.dashboard-heading button{width:100%}.metrics-grid{grid-template-columns:1fr 1fr}.dashboard-metric{min-height:84px;padding:15px}.metric-icon{display:none}.trip-row{grid-template-columns:1fr auto}.trip-date{display:none}.dashboard-side{display:flex}.section-heading{padding:15px}.trip-list{padding:0 14px 8px}}
+.pending-row {
+  width: 100%; border: 1px solid #dce3ea; background: #fff; border-radius: 8px;
+  padding: 13px 14px; display: grid; grid-template-columns: 1fr auto auto;
+  gap: 12px; align-items: center; text-align: left; color: #15263b; cursor: pointer;
+}
+.pending-row:hover { background: #f8fafc; border-color: #b8c7d5; }
+.pending-row span { display: flex; flex-direction: column; min-width: 0; }
+.pending-row strong { font-size: 13px; }
+.pending-row small { color: #718096; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pending-row > svg { font-size: 18px; color: #718096; }
